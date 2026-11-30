@@ -1,0 +1,1399 @@
+// ============================================================
+// SkyCargo OSS — Air Cargo Management System
+// Modular monolith schema (SQLite for dev sandbox; PostgreSQL-ready)
+// Aligned with IATA C-IMP / Cargo XML / ONE Record concepts
+// ============================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ------------------------------------------------------------
+// 7. ADMINISTRATION & MASTER DATA
+// ------------------------------------------------------------
+
+model Airport {
+  id             String @id @default(cuid())
+  iata           String @unique // LHE, DXB...
+  name           String
+  city           String
+  country        String
+  timezone       String @default("UTC")
+  eCustoms       Boolean @default(false) // electronic customs integration flag
+  zoneCode       String?
+  zone           Zone?   @relation(fields: [zoneCode], references: [code])
+}
+
+// ------------------------------------------------------------
+// EDI NETWORK CONFIG — where partner messages are addressed.
+//
+// The admin question "EDI address kahan save hoga?" is answered by
+// these two tables:
+//   Zone       — regional grouping of stations (PK-NORTH, GCC, EUROPE...)
+//                used as a routing fallback when no station-level rule hits.
+//   EdiAddress — the partner address book. Every address the airline
+//                exchanges cargo traffic with lives HERE (not hardcoded):
+//                  channel SITA      → endpoint is the 7-8 char Type B address
+//                  channel SMTP      → endpoint is an email address
+//                  channel ONERECORD → endpoint is a ONE Record REST base URL
+//                  channel WEBHOOK   → endpoint is an HTTPS callback URL
+//                scope: station (airport IATA) > zone > global (both null).
+//   RoutingRule — maps "message type + origin/destination leg + scope" to an
+//                address so FWB/FSU/FHL go to the right origin/destination
+//                station automatically (see lib/cargo/edi-routing.ts).
+// ------------------------------------------------------------
+
+model Zone {
+  id        String  @id @default(cuid())
+  code      String  @unique // PK-NORTH, PK-SOUTH, GCC, EUROPE, APAC
+  name      String
+  notes     String?
+  createdAt DateTime @default(now())
+  airports  Airport[]
+  addresses EdiAddress[]
+}
+
+model EdiAddress {
+  id          String  @id @default(cuid())
+  code        String  @unique // SITA Type B address (LHESQXA) or unique book label
+  channel     String  @default("SITA") // SITA | SMTP | ONERECORD | WEBHOOK
+  endpoint    String  // Type B address / email / base URL — depends on channel
+  partyName   String  // whose address this is (airline office, GHA, agent...)
+  airlineCode String  @default("SQX") // owning airline designator
+  station     String? // station-level scope (airport IATA, e.g. LHE)
+  zoneCode    String? // zone-level scope (e.g. GCC); null + null = GLOBAL default
+  priority    Int     @default(100) // lower fires earlier within the same scope
+  active      Boolean @default(true)
+  notes       String?
+  createdAt   DateTime @default(now())
+  zone        Zone?   @relation(fields: [zoneCode], references: [code])
+  rules       RoutingRule[]
+}
+
+model RoutingRule {
+  id          String     @id @default(cuid())
+  messageType String     // FWB | FHL | FFM | FSU | FMA | CCA | SSM | ASM
+  leg         String     @default("DESTINATION") // ORIGIN | DESTINATION | ANY
+  scope       String     @default("STATION") // STATION | ZONE | GLOBAL
+  scopeValue  String     @default("*") // station IATA / zone code / '*' for GLOBAL
+  addressId   String
+  address     EdiAddress @relation(fields: [addressId], references: [id], onDelete: Cascade)
+  priority    Int        @default(100) // tie-breaker within the same scope
+  active      Boolean    @default(true)
+  notes       String?
+  createdAt   DateTime   @default(now())
+
+  @@index([messageType, scope, scopeValue])
+  @@index([addressId])
+}
+
+model AircraftType {
+  id               String @id @default(cuid())
+  code             String @unique // B738, A320, B77F
+  name             String
+  maxPayloadKg     Float
+  maxVolumeM3      Float
+  uldPositions     Int // number of ULD positions on main/lower deck
+  allowedUldTypes  String @default("[]") // JSON array, e.g. ["AKE","PMC"]
+}
+
+// ------------------------------------------------------------
+// AIRCRAFT PROFILING · the default-config screen ops opens BEFORE flights
+// are built. One profile per aircraft type (+ a route lane when the same
+// type is budgeted differently per sector, e.g. 77W on LHE-RUH).
+// Capacity plan consumed by flight build-up and the overbooking engine:
+//   default   -> planned payload pre-filled when a flight is created
+//   freeSale  -> capacity the airline sells outside blocked-space deals
+//   ffr       -> blocked-space (Firm Freight Rate) allotment
+//   max       -> physical full-capacity ceiling used by the load-plan W/B check
+// Positions model the deck layout row by row (lower-deck 11P/12L...,
+// main-deck M1...) with per-position weight/volume caps so ULD Assignment
+// can validate each position individually.
+// Deliberately NOT FK-linked to AircraftType: a profile may exist for a
+// type outside the local catalogue (leased / interline equipment), so the
+// link stays a soft code reference.
+// Uniqueness of (code + origin + destination) is enforced in the API
+// (clean 409 message) instead of a composite index: SQLite treats NULL
+// columns as distinct, which would silently allow duplicates.
+// ------------------------------------------------------------
+model AircraftProfile {
+  id                String   @id @default(cuid())
+  code              String // aircraft type code (77W, B738, A320...)
+  name              String // Boeing 777-300
+  iataCode          String? // IATA single-letter equipment group (W)
+  category          String   @default("PASSENGER") // PASSENGER | CARGO | COMBI
+  carrierCode       String? // operating airline designator (SQX)
+  registration      String? // tail number when profiled per airframe (AP-BMS)
+  origin            String? // route lane the profile budgets for (LHE) · null = type-wide default
+  destination       String? // (RUH)
+  effectiveFrom     DateTime? // config version stamp shown on the profile screen
+  defaultWeightKg   Float    @default(0)
+  defaultVolumeM3   Float    @default(0)
+  freeSaleWeightKg  Float    @default(0)
+  freeSaleVolumeM3  Float    @default(0)
+  ffrWeightKg       Float    @default(0)
+  ffrVolumeM3       Float    @default(0)
+  maxPayloadKg      Float    @default(0) // full capacity (67440 kg on a 77W)
+  maxVolumeM3       Float    @default(0)
+  overbookWeightPct Float    @default(0) // revenue-management overbooking parameters
+  overbookVolumePct Float    @default(0)
+  allowedUldTypes   String   @default("[]") // JSON array, e.g. ["AKE","PMC"]
+  positions         AircraftProfilePosition[]
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([code])
+}
+
+// One deck/position row of the profile screen · cascade-deleted with its
+// profile so an edit that replaces the layout never leaves orphan rows.
+model AircraftProfilePosition {
+  id          String          @id @default(cuid())
+  profileId   String
+  profile     AircraftProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  deck        String          @default("LOWER") // MAIN | LOWER
+  name        String // position code: 11P, 21L, M1...
+  uldType     String? // permitted ULD type at this position
+  maxWeightKg Float? // per-position cap (null = aircraft max governs)
+  maxVolumeM3 Float?
+  seq         Int             @default(0) // display order
+  @@index([profileId])
+}
+
+model Participant {
+  id               String  @id @default(cuid())
+  code             String  @unique // IATA/CASS agent code
+  name             String
+  type             String // AGENT | GHA | SHIPPER | CONSIGNEE | INTERLINE
+  contactName      String?
+  email            String?
+  phone            String?
+  address          String?
+  city             String?
+  country          String?
+  cassAgent        Boolean @default(false)
+  // ---- legacy client-master fields (ported from the GHA agent form) ----
+  cassId           String? // CASS agent number: exactly 7 digits (settlement id)
+  branchCode       String? // CASS branch code: exactly 4 digits, shown AFTER the 7-digit CASS id (composite = cassId-branchCode, e.g. 1145678-4021)
+  misCode          String? // legacy MIS identifier (departement/back-office system key)
+  zip              String?
+  fax              String?
+  accountNo        String? // customer account number in the accounting system
+  vatNo            String?
+  taxNo            String?
+  iataCommissionPct Float  @default(5) // standard IATA agent commission %
+  currency         String  @default("USD") // billing currency
+  invoiceDueDays   Int     @default(30) // payment terms (days after invoice)
+  billingAgent     String? // billing/consolidation agent handling settlement
+  signedEdiAgreement Boolean @default(false) // EDI exchange legally agreed with this partner
+  importAgent      Boolean @default(false) // acts as import agent at destination
+  noInvoice        Boolean @default(false) // credit-note-only partner (never auto-invoiced)
+  remarks          String?
+  creditLimit      Float   @default(0)
+  loyaltyScore     Float   @default(0) // customer value assessment (0-100)
+  active           Boolean @default(true)
+  createdAt        DateTime @default(now())
+  users            User[]
+  agentOfficeUsers User[] @relation("AgentOfficeUsers") // staff users whose "Agent" link points here
+  bookings         Booking[]
+  awbs             Awb[]
+  contractRates    ContractRate[]
+  allotments       Allotment[]
+  nonCassInvoices  NonCassInvoice[]
+  generalInvoices  GeneralInvoice[]
+  cashReceipts     CashReceipt[]    @relation("CashReceipts")
+}
+
+model User {
+  id            String  @id @default(cuid())
+  username      String  @unique
+  email         String? @unique
+  passwordHash  String  @default("")
+  name          String
+  role          String // ADMIN | AIRLINE_STAFF | GHA | GSA | AGENT | MANAGEMENT | GUEST
+  participantId String?
+  participant   Participant? @relation(fields: [participantId], references: [id])
+  duties        UserDuty[]
+  active        Boolean @default(true)
+  createdAt     DateTime @default(now())
+
+  // ------------------------------------------------------------
+  // CARGOSPOT USER-ACCOUNT FORM (Admin Guide "User" screen port).
+  // Two creation pages share this table:
+  //   * staff page     (Airline / GHA / GSA)  -> full field set below
+  //   * agent page     (separate screen, office-based simplified form)
+  // `name` stays the composed display name ("Last, First M.I.") so every
+  // existing list/presence surface keeps rendering without changes.
+  // ------------------------------------------------------------
+  lastName       String?
+  firstName      String?
+  middleInitial  String? // one letter, optional
+  allowNonSso    Boolean @default(true) // Allow Non-SSO Access · SSO-off deployments can still sign in
+  employeeNo     String? // Employee# (HR master key)
+  managerEmployeeNo String? // Manager Employee ID (approval chain)
+  jobTitle       String?
+  language       String  @default("EN") // UI language preference (EN | UR | AR)
+  phone          String?
+  remarks        String?
+  dutyText       String? // free-text "Duty" summary (position description)
+  untilDate      DateTime? // account valid until · null = no expiry
+  lastUseAt      DateTime? // refreshed by the presence heartbeat (Last Use column)
+  // business access block
+  forCarrier      String? // "For Carrier" link · interline carrier code(s) this user acts for
+  defaultCarrier  String? // preselected carrier on carrier-bound screens
+  carrierGroup    String? // carrier group membership label (commercial bundles)
+  cashBox         String? // cash drawer id for station cash handling (CASS/counter sales)
+  moduleKey       String? // landing module after sign-in (module id from MODULE_ACCESS)
+  agentParticipantId String? // "Agent" link · the agent office this user books/acts for
+  agentParticipant   Participant? @relation("AgentOfficeUsers", fields: [agentParticipantId], references: [id])
+  isGuest         Boolean @default(false) // Is Guest · restricted visitor flag (read-only surfaces)
+  customsRef      String? // customs registration reference of this user/office
+  office          String? // office/branch name at the home station
+  station         String? // home station (IATA code · echoed on edit locks & presence)
+  accountStationList Boolean @default(false) // Station list doubles as the ACCOUNTING station list
+  // password policy block ("No Pwd Expiration" · "Set new password" · "Clear Password")
+  pwdNoExpiration Boolean @default(false) // true = password never expires
+  pwdSetAt        DateTime? // when the current password was set (expiry = +90d when !pwdNoExpiration)
+  // login hardening · DB-backed account lockout. Survives process restarts
+  // and spans attack sources (the middleware IP buckets only slow a single
+  // origin · rotating IPs does not reset these counters). ADMIN accounts
+  // lock at a stricter threshold — thresholds live in the password_policy
+  // Setting (Admin → Password Policy) and are read by the login route.
+  failedLoginCount  Int       @default(0)
+  lastFailedLoginAt DateTime?
+  lockedUntil       DateTime?
+  stations          UserStation[]
+}
+
+// Station list box of the user form · which airports this account may work
+// from (duty roster / station privileges). accountStationList=true marks the
+// same list as the user's ACCOUNTING stations (CASS billing view).
+model UserStation {
+  id      String @id @default(cuid())
+  userId  String
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  station String // IATA 3-letter code
+  seq     Int    @default(0) // display order (list box rows 1, 2, ...)
+  @@unique([userId, station])
+  @@index([station])
+}
+
+// Audit trail — no FK by design: logs must survive user deletion and
+// demo-header actors (username string) must be recordable.
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String
+  action    String
+  entity    String
+  entityId  String?
+  detail    String?
+  createdAt DateTime @default(now())
+}
+
+// ------------------------------------------------------------
+// 4. FLIGHT & LOAD CONTROL (SSIM driven)
+// ------------------------------------------------------------
+
+model Schedule {
+  id               String @id @default(cuid())
+  flightNo         String // SQX101 / SQX149 (dummy airline designator SQX)
+  origin           String
+  destination      String
+  daysOfWeek       String // "1234567" (1=Mon, 7=Sun) — SSIM day of operation
+  stdTime          String // "0830" local HHMM
+  staTime          String // "1130" local HHMM (+1 implied)
+  aircraftTypeCode String
+  validFrom        DateTime
+  validTo          DateTime
+  // Airline-local "LOCAL FOR CARGO" SSIM variant (format token PIA_LOCAL kept
+  // for stored-data compatibility): every type-3 record is one aircraft
+  // rotation leg — rotation/legNo identify the leg inside the rotation
+  // (upsert key = flightNo + periodFrom + rotation + legNo). NULL for the
+  // simplified SSM format.
+  rotation         String?
+  legNo            String?
+  depUtcOffset     String? // "+0500" as filed
+  arrUtcOffset     String? // "+0300" as filed
+  serviceType      String? // SSIM Appendix C service type code (J/S/F/M/H/...)
+  status           String @default("ACTIVE") // ACTIVE | CANCELLED | REPLACED
+  source           String @default("SSIM") // SSIM | PIA_LOCAL | MANUAL
+  remarks          String?
+  createdAt        DateTime @default(now())
+  flights          Flight[]
+  @@unique([flightNo, validFrom, rotation, legNo])
+}
+
+model Flight {
+  id               String  @id @default(cuid())
+  flightNo         String
+  origin           String
+  destination      String
+  std              DateTime
+  sta              DateTime
+  aircraftTypeCode String
+  serviceType      String? // SSIM Appendix C service type (copied from Schedule on materialization)
+  status           String  @default("SCHEDULED") // SCHEDULED | BOARDING | DEPARTED | ARRIVED | CLOSED
+  maxPayloadKg     Float   @default(0)
+  maxVolumeM3      Float   @default(0)
+  uldPositions     Int     @default(0)
+  // AHM 780 aircraft movement message (MVT) actuals · filled by MVT ingest
+  // (/api/flight-movement/mvt) or manual ops entry. All UTC.
+  actualOffBlock   DateTime? // AD element — aircraft commences to roll
+  actualAirborne   DateTime? // AD airborne element (/ffff)
+  actualTouchdown  DateTime? // AA touchdown element
+  actualOnBlock    DateTime? // AA on-block element
+  movementDelays   String?   // JSON [{code,alpha,minutes}] · AHM 744 numeric codes from DL/EDL
+  movementSource   String?   // MVT | MVA | MANUAL — source of the last movement update
+  scheduleId       String?
+  schedule         Schedule? @relation(fields: [scheduleId], references: [id])
+  createdAt        DateTime @default(now())
+  bookings         Booking[]
+  uldAssignments   UldAssignment[]
+  notocs           Notoc[]
+  manifests        Manifest[]
+  upuDispatches    UpuDispatch[]
+  @@unique([flightNo, std])
+}
+
+// ------------------------------------------------------------
+// 1. BOOKING & RESERVATION
+// ------------------------------------------------------------
+
+model Booking {
+  id                   String  @id @default(cuid())
+  reference            String  @unique // BKG-2026-00001
+  participantId        String
+  participant          Participant @relation(fields: [participantId], references: [id])
+  flightId             String?
+  flight               Flight? @relation(fields: [flightId], references: [id])
+  origin               String
+  destination          String
+  pieces               Int
+  grossWeightKg        Float
+  volumeM3             Float
+  commodityCode        String  @default("GEN") // GEN | PER | VAL | DGR | HEA...
+  commodityDescription String  @default("")
+  specialHandlingCodes String  @default("") // SSR codes e.g. "PER,VAL"
+  isAllotment          Boolean @default(false)
+  isTemplate           Boolean @default(false) // template-based recurring booking
+  templateName         String?
+  status               String  @default("PENDING") // PENDING | CONFIRMED | REJECTED | CANCELLED | COMPLETED
+  paymentTerms         String  @default("PREPAID") // PREPAID | COLLECT
+  quotedTotalCharge    Float?
+  quotedCurrency       String  @default("USD")
+  createdBy            String?
+  awbId                String? @unique
+  awb                  Awb?    @relation(fields: [awbId], references: [id])
+  isDgr                Boolean @default(false)
+  dgrDetails           String? // JSON: unNumber, hazardClass, pg, qty...
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  // ---- CargoSpot-style booking header (all optional · parity with legacy CRS forms) ----
+  requestedAwbNumber   String? // AWB typed at booking time (020-1234567X); linked to a real Awb via awbId when issued from stock
+  srn                  String? // Shipper's Reference Number (CargoSpot "SRN")
+  externalRef          String? // agent's own reference ("REF")
+  placiStatus          String? // PLACI regime: PACT-CA | PLACI-GB | PLACI-UAE | null = not enrolled
+  customsStatus        String? // CLEARED | IN_BOND | TRANSIT | FREE_ZONE
+  shipmentType         String  @default("DIRECT") // DIRECT | CONSOL | MASTER ("Is Master" checkbox)
+  slac                 String? // Shipper's Load And Count ("SLAC") — free text, printed on AWB box
+  priority             String  @default("NORMAL") // LOW | NORMAL | HIGH | CRITICAL — drives waitlist order
+  chargeWeightOverrideKg Float? // manual chargeable weight (else rating engine volumetric vs gross)
+  shipperName          String  @default("")
+  consigneeName        String  @default("")
+  product              String? // configured product (e.g. "Pharma Express")
+  priceClass           String  @default("STANDARD") // STANDARD | CONTRACT | SPOT
+  handlingNotes        String  @default("") // free-text handling instructions (SSR text block)
+  osi                  String  @default("") // Other Service Information
+  iataNote             String  @default("") // IATA remark line printed under handling
+  remarks              String  @default("") // internal remarks
+  eAwb                 Boolean @default(true) // e-AWB workflow (no paper MAWB printed)
+  cargoParts           String? // JSON array of split groups [{group,pieces,weightKg,volumeM3,uld}] (CargoSpot right-hand panel)
+  // ---- Dimension entry (CM / IN unit-aware volumetric calculation) ----
+  // The operator enters per-piece L×W×H and picks the measurement unit;
+  // volumeM3 + volumetric weight are derived from the IATA divisors
+  // (metric: cm³/6000 = kg · imperial: in³/166 = lb → kg). Stored so the
+  // DIM sheet reproduces exactly what the clerk measured.
+  dimUnit              String  @default("CM") // CM | IN — unit the dimensions were measured in
+  dimensions           String? // JSON [{l,w,h,qty}] per-piece dims in dimUnit
+}
+
+// ------------------------------------------------------------
+// 2. AWB & DOCUMENTATION
+// ------------------------------------------------------------
+
+model AwbStock {
+  id         String @id @default(cuid())
+  prefix     String // "555" airline prefix
+  rangeStart String // 7-digit serial
+  rangeEnd   String
+  nextSerial String // next un-issued serial
+  assignedTo String? // participant code if allocated to an agent
+  status     String @default("IN_STOCK") // IN_STOCK | IN_USE | EXHAUSTED | LOST
+  createdAt  DateTime @default(now())
+  awbs       Awb[]
+}
+
+model Awb {
+  id                        String @id @default(cuid())
+  number                    String @unique // 555-12345675 (full 11-digit)
+  airlinePrefix             String
+  serialNumber              String
+  checkDigit                Int
+  isNeutral                 Boolean @default(false)
+  eAwb                      Boolean @default(true) // e-AWB (FWB exchanged)
+  stockId                   String?
+  stock                     AwbStock? @relation(fields: [stockId], references: [id])
+  origin                    String
+  destination               String
+  agentId                   String?
+  agent                     Participant? @relation(fields: [agentId], references: [id])
+  shipperName               String  @default("")
+  shipperAddress            String  @default("")
+  consigneeName             String  @default("")
+  consigneeAddress          String  @default("")
+  handlingInfo              String  @default("")
+  pieces                    Int
+  grossWeightKg             Float
+  volumeM3                  Float
+  chargeableWeightKg        Float
+  volumetricWeightKg        Float   @default(0)
+  commodityCode             String  @default("GEN")
+  specialHandlingCodes      String  @default("")
+  declaredValueCarriage     Float   @default(0) // box 11 (per IATA: NVD if 0)
+  declaredValueCustoms      Float   @default(0)
+  insuranceValue            Float   @default(0) // NIL if 0
+  currency                  String  @default("USD")
+  weightCharge              Float   @default(0) // box 22A
+  valuationCharge           Float   @default(0) // box 22C
+  otherChargesDueAgent      Float   @default(0) // box 23
+  otherChargesDueCarrier    Float   @default(0)
+  totalCharge               Float   @default(0)
+  paymentTerms              String  @default("PREPAID")
+  ratingDetails             String? // JSON: applied rate + trace (audit of rating engine)
+  status                    String  @default("ISSUED") // latest FSU status: BKD|FOH|RCS|MAN|DEP|ARR|RCF|NFD|DLV|OFLD|CAN
+  ccaCount                  Int     @default(0)
+  cassSettled               Boolean @default(false)
+  isDgr                     Boolean @default(false)
+  dgrDetails                String? // JSON: un, class, pg, qty...
+  createdAt                 DateTime @default(now())
+  updatedAt                 DateTime @updatedAt
+  booking                   Booking?
+  houseAwbs                 HouseAwb[]
+  uldAssignments            UldAssignment[]
+  statusEvents              ShipmentEvent[]
+  discrepancies             Discrepancy[]
+  deliveryOrders            DeliveryOrder[]
+  claims                    Claim[]
+
+  // ==========================================================
+  // IATA RESOLUTION 600a — FULL PAPER AWB DATA ELEMENTS
+  // Box numbers below follow the numbered boxes of the
+  // standard IATA Air Waybill. Electronic form: Cargo-IMP FWB
+  // (see lib/cargo/awb-600a.ts for the element catalog).
+  // ==========================================================
+
+  // Box 1C — issuing carrier's name and address
+  issuingCarrierName        String @default("")
+  issuingCarrierAddress     String @default("")
+
+  // Box 2 — shipper's name and address · Box 3 — shipper's account no
+  shipperAccountNumber      String @default("")
+  shipperTel                String @default("") // consignee-style tel per FWB SHP
+
+  // Box 4 — consignee's name and address · Box 5 — consignee's account no
+  consigneeAccountNumber    String @default("")
+  consigneeTel              String @default("")
+
+  // Box 6/7/8 — agent name+city, IATA code, account no
+  agentName                 String @default("")
+  agentCity                 String @default("")
+  agentIataCode             String @default("") // 7 — e.g. 78420011 (7-digit)
+  agentAccountNumber        String @default("")
+
+  // Box 9 — airport of departure and requested routing
+  requestedRouting          String @default("")
+
+  // Box 10 — accounting information (e.g. "STL PAYMENT BY CERTIFIED CHEQUE")
+  accountingInformation     String @default("")
+
+  // Boxes 11A-11F — routing and destination (To1/By1, To2/By2, final dest)
+  routingTo1                String @default("")
+  routingBy1                String @default("")
+  routingTo2                String @default("")
+  routingBy2                String @default("")
+  routingAirportOfDest      String @default("")
+
+  // Box 13 — charges code (CA/PC/PP/CC/XC...) — carrier accounting office
+  chargesCode               String @default("")
+
+  // Box 21A/21B — flight/date (optional on AWB, carrier use)
+  awbFlightNo               String @default("")
+  awbFlightDate             DateTime?
+
+  // Box 30 — execution date/place + signatures
+  executionDate             DateTime?
+  executionPlace            String @default("")
+  shipperSignature          String @default("")
+  carrierSignature          String @default("")
+
+  // OCI — Other Service Information lines (customs/security/transport)
+  ociData                   String? // JSON array: { line, type (CUS/SRC/TRA), info }
+
+  // ==========================================================
+  // EXPORT ACCEPTANCE — origin-terminal workflow (BKD -> FOH -> RCS).
+  // The acceptance clerk checks the physical consignment against
+  // the AWB data fed by the FWB message: SLAC, received (Rcv.)
+  // pieces / weight / volume, security screening (SEC / X-Ray /
+  // DGR check) and the acceptance location + timestamp. The RCS
+  // transition emits the FSU/RCS C-IMP message downstream and
+  // auto-raises a Discrepancy when quantities do not match.
+  // ==========================================================
+  slacPieces                Int?      // SLAC (Shipper's Load And Count) as declared
+  rcvPieces                 Int?      // physically received pieces at acceptance
+  rcvWeightKg               Float?    // physically received weight (scale)
+  rcvVolumeM3               Float?    // physically received volume (DIM sheet)
+  manifestDest              String?   // manifest destination (interline/split may differ from AWB dest)
+  securityStatus            String?   // SEC: SCR = screened cargo | NSR = not screened
+  xrayDone                  Boolean   @default(false) // X-Ray screening performed
+  dgrChecked                Boolean   @default(false) // DGR acceptance check performed (UN/class/PG verified)
+  unCount                   Int?      // count of declared UN numbers (DGR check row)
+  osiInfo                   String    @default("") // OSI free text (other service information)
+  acceptanceRemarks         String    @default("") // remarks box on the acceptance screen
+  manifestRemarks           String    @default("") // remarks carried onto the flight manifest
+  fblOriginInfo             String    @default("") // booking info fed from the origin station (FBL)
+  priority                  String    @default("N") // N | T1 | T2 build-up priority
+  acceptedLocation          String?   // acceptance station / warehouse code (LHE-WH1...)
+  acceptedAt                DateTime? // acceptance timestamp (RCS event time)
+  acceptedBy                String?   // username of the acceptance clerk
+
+  // ---- SECURITY SCREENING — multi-method (user request: "sirf X-ray option nahi") ----
+  // Screening methods actually performed, comma-separated codes from
+  // SCREENING_METHODS (lib/cargo/dims.ts exports the catalogue):
+  // XRAY | ETD | K9 | PHYSICAL | VISUAL | METAL | CT | IMAGING | OTHER.
+  // xrayDone stays as the legacy quick flag and is auto-derived.
+  screeningMethods          String    @default("") // "XRAY,ETD" · RCS gate accepts any method or SCR status
+  screeningRemarks          String    @default("") // manual screening mention / exemptions (reg-agent ID, sealed tender)
+
+  // ---- EMAIL NOTIFICATION — shipper / consignee status mails ----
+  shipperEmail              String    @default("") // shipper notification address (FWB SHP element keeps the business email here)
+  consigneeEmail            String    @default("")
+  notifyShipper             Boolean   @default(false) // queue a status email on every FSU event
+  notifyConsignee           Boolean   @default(false)
+
+  // relations for boxes 15-18 and 22A-22L
+  awbLines                  AwbLine[]
+  otherCharges              OtherCharge[]
+  ccas                      Cca[]
+}
+
+// Box 22A-22L — AWB rating lines (one row per consignment section)
+model AwbLine {
+  id                  String  @id @default(cuid())
+  awbId               String
+  awb                 Awb     @relation(fields: [awbId], references: [id])
+  lineNo              Int     @default(1)
+  pieces              Int     // 22A rcp (pieces count)
+  uldRef              String  @default("") // optional ULD: AKE12345SQX
+  weightCode          String  @default("K") // 22B: K = kg, L = lb
+  grossWeightKg       Float   // 22C
+  rateClass           String  @default("N") // 22D: M|N|Q|C|R|S|U|E|X
+  commodityItemNo     String  @default("") // 22E
+  chargeableWeightKg  Float   @default(0) // 22F
+  ratePerKg           Float   @default(0) // 22G rate/charge
+  total               Float   @default(0) // 22H total
+  natureOfGoods       String  @default("") // 22I/22J/22L description
+  hsCode              String  @default("") // Harmonized System code (RTD)
+  dimensions          String  @default("") // e.g. "80x60x50 cm x 4"
+  createdAt           DateTime @default(now())
+}
+
+// Boxes 15-18 — Other charges (due agent / due carrier, prepaid / collect)
+model OtherCharge {
+  id          String  @id @default(cuid())
+  awbId       String
+  awb         Awb     @relation(fields: [awbId], references: [id])
+  code        String  // C-IMP 2-letter: XT (fuel surcharge), XF (airport fee), IN, LA, DB, PK, PU, CD, DD...
+  description String  @default("")
+  amount      Float
+  dueTo       String  @default("C") // A = due agent (boxes 15/16) | C = due carrier (boxes 17/18)
+  paymentTerms String @default("PREPAID") // PREPAID | COLLECT
+  createdAt   DateTime @default(now())
+}
+
+// Cargo Charges Adjustment (CCA) — charge correction after AWB issuance
+model Cca {
+  id            String  @id @default(cuid())
+  ccaNumber     String  @unique
+  awbId         String
+  awb           Awb     @relation(fields: [awbId], references: [id])
+  reasonCode    String  @default("RT") // RT re-rate | WT weight | DV value | OS other
+  originalJson  String  @default("{}") // original charges snapshot (JSON)
+  revisedJson   String  @default("{}") // revised charges snapshot (JSON)
+  originalTotal Float
+  revisedTotal  Float
+  diffAmount    Float
+  currency      String  @default("USD")
+  reason        String  @default("")
+  status        String  @default("DRAFT") // DRAFT | ISSUED | ACKNOWLEDGED
+  issuedBy      String  @default("")
+  createdAt     DateTime @default(now())
+}
+
+// Print audit — every printed document is logged (audit trail requirement)
+model PrintLog {
+  id        String   @id @default(cuid())
+  docType   String // AWB_FORM | MANIFEST | HOUSE_MANIFEST | NOTOC | CCA | DELIVERY_ORDER | LABELS | STOCK_REPORT | INVOICE | CASS_FILE | ICH_STATEMENT | FILING_RECEIPT | REPORT
+  refId     String // awb number / flight no / invoice no / report id
+  refLabel  String  @default("")
+  printedBy String   @default("")
+  station   String   @default("")
+  copies    Int      @default(1)
+  createdAt DateTime @default(now())
+}
+
+model HouseAwb {
+  id                   String @id @default(cuid())
+  number               String @unique // forwarder's own HAWB number
+  masterAwbId          String
+  masterAwb            Awb    @relation(fields: [masterAwbId], references: [id])
+  forwarderCode        String? // participant code
+  pieces               Int
+  grossWeightKg        Float
+  volumeM3             Float
+  shipperName          String @default("")
+  consigneeName        String @default("")
+  commodityDescription String @default("")
+  status               String @default("RECEIVED") // RECEIVED | CONSOLIDATED | DECONSOLIDATED | DELIVERED
+  createdAt            DateTime @default(now())
+}
+
+// ------------------------------------------------------------
+// 3. TERMINAL OPERATIONS — ULD & WAREHOUSE
+// ------------------------------------------------------------
+
+model Uld {
+  id                String  @id @default(cuid())
+  code              String  @unique // AKE12345SQX (type+serial+owner)
+  type              String // AKE | PMC | PAG | AMA | PLA | RKN...
+  owner             String  @default("SQX")
+  tareWeightKg      Float   @default(0)
+  maxGrossWeightKg  Float   @default(1588)
+  maxVolumeM3       Float   @default(4.3)
+  compatibleAircraft String @default("[]") // JSON array; "[]" = all
+  location          String? // station IATA
+  status            String  @default("AVAILABLE") // AVAILABLE | IN_USE | IN_TRANSIT | MAINTENANCE | DAMAGED
+  remarks           String?
+  // ---- ULD ASSIGNMENT (build-up ops) · legacy terminal form parity ----
+  // These columns back the "ULD Assignment" screen where a ULD is built,
+  // weighed and planned onto a flight. `location` stays the station IATA;
+  // `storageLocation` is the physical spot on the ramp/warehouse (rack,
+  // area, lane) so both are needed.
+  storageLocation   String? // physical spot at station, e.g. "RACK-A12"
+  destination       String? // planned destination (prefilled from flight on assign)
+  via               String? // via point (through-service routing)
+  deferDest         String? // deferred destination (partial build / split)
+  loadIndicator     String? // HEAVY | FRAGILE | NAL | TUR ...
+  stackUld          Boolean @default(false) // stackable
+  contourCode       String? // IATA contour profile code (A0/D2/E1...)
+  contourDesc       String? // free-text contour / load description
+  manifestRemarks   String? // remarks printed on the ULD manifest
+  scaleWeightKg     Float   @default(0) // weighbridge reading (manual)
+  eqpWeightKg       Float   @default(0) // nets/straps/equipment weight (manual)
+  hist              Boolean @default(true) // include in ULD history/movement report
+  // ---- ICHM 9.4.1 + Appendix F (ODLN): ULD serviceability ----
+  // A complete serviceability check is required on an EMPTY ULD before build-up;
+  // visual damage checks run at every later operational stage (ODLN stage matrix).
+  serviceabilityStatus String   @default("SERVICEABLE") // SERVICEABLE | UNSERVICEABLE | CHECK_REQUIRED
+  lastCheckStage       String?  // PRIOR_BUILDUP | PRIOR_DISPATCH | PRIOR_LOADING | ON_UNLOAD | AFTER_BREAKDOWN | TRANSFER | INVENTORY | INTERLINE
+  lastCheckAt          DateTime?
+  lastCheckBy          String?
+  damageRemarks        String?
+  createdAt         DateTime @default(now())
+  assignments       UldAssignment[]
+}
+
+model UldAssignment {
+  id            String @id @default(cuid())
+  uldId         String
+  uld           Uld    @relation(fields: [uldId], references: [id])
+  // flightId is NULLABLE on purpose: a ULD is first built up at the station
+  // (shipments attached while the ULD is "lying"), then planned onto a flight
+  // in one ASSIGN action which stamps the flight on every shipment row.
+  flightId      String?
+  flight        Flight? @relation(fields: [flightId], references: [id])
+  awbId         String?
+  awb           Awb?   @relation(fields: [awbId], references: [id])
+  position      String? // 1L, 2R, 11P ...
+  pieces        Int
+  weightKg      Float
+  volumeM3      Float
+  shc           String @default("") // special handling codes snapshot from AWB
+  rampDelivery  Boolean @default(false) // handed over to ramp crew
+  buildUpStatus String @default("PLANNED") // PLANNED | BUILT | LOADED
+  // ---- IMPORT BREAKDOWN · legacy "actual vs manifested" receiving check ----
+  // pieces/weight above = MANIFESTED (what the build-up said went on the ULD);
+  // the fields below = ACTUAL (what the destination warehouse physically saw
+  // when the ULD was broken down). A mismatch auto-raises a SHORT/OVER
+  // discrepancy and posts the ARR/RCF FSU chain on the AWB.
+  receivedPieces   Int?      // Rcv pieces (null = ULD not yet broken down)
+  receivedWeightKg Float?
+  receivedAt       DateTime?
+  receivedBy       String?
+  importStatus     String    @default("OPEN") // OPEN | RECEIVED | SHORT | OVER
+  // ---- ICHM 9.4.6 ULD CLOSE-OUT · final confirm before the ULD goes LOADED ----
+  closeOutBy       String?   // who confirmed the close-out
+  closeOutAt       DateTime?
+  closeOutNotes    String?   // final weight/pieces confirmation notes
+  specialLoadsChecked Boolean @default(false) // SHC/DGR recheck done per 9.4.6
+  createdAt     DateTime @default(now())
+}
+
+// ------------------------------------------------------------
+// 6. PRICING & REVENUE
+// ------------------------------------------------------------
+
+model Rate {
+  id            String  @id @default(cuid())
+  origin        String  @default("*") // IATA or * any
+  destination   String  @default("*")
+  commodityCode String  @default("GEN")
+  rateType      String // M | N | Q
+  weightBreakKg Float? // required for Q: 45,100,250,500,1000
+  rate          Float // per kg (N/Q) or flat minimum (M)
+  currency      String  @default("USD")
+  carrierCode   String  @default("*")
+  validFrom     DateTime
+  validTo       DateTime
+  active        Boolean @default(true)
+  createdAt     DateTime @default(now())
+}
+
+model ContractRate {
+  id            String  @id @default(cuid())
+  participantId String
+  participant   Participant @relation(fields: [participantId], references: [id])
+  origin        String
+  destination   String
+  commodityCode String  @default("GEN")
+  rateType      String  @default("Q") // M | N | Q
+  weightBreakKg Float?
+  rate          Float
+  currency      String  @default("USD")
+  validFrom     DateTime
+  validTo       DateTime
+  active        Boolean @default(true)
+  createdAt     DateTime @default(now())
+}
+
+model Claim {
+  id            String  @id @default(cuid())
+  reference     String  @unique // CLM-2026-0001
+  awbId         String
+  awb           Awb     @relation(fields: [awbId], references: [id])
+  type          String // LOSS | DAMAGE | DELAY | OTHER
+  claimedAmount Float
+  settledAmount Float?
+  currency      String  @default("USD")
+  status        String  @default("OPEN") // OPEN | UNDER_REVIEW | APPROVED | REJECTED | SETTLED
+  description   String  @default("")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+// ------------------------------------------------------------
+// 5. IMPORT & DELIVERY + 8. MESSAGING
+// ------------------------------------------------------------
+
+model ShipmentEvent {
+  id           String   @id @default(cuid())
+  awbId        String
+  awb          Awb      @relation(fields: [awbId], references: [id])
+  status       String // C-IMP FSU status: BKD|FOH|RCS|MAN|DEP|ARR|RCF|NFD|DLV|OFLD|CCA|CAN
+  station      String
+  remarks      String?
+  eventTime    DateTime
+  fsuMessageId String?
+  createdAt    DateTime @default(now())
+}
+
+model MessageLog {
+  id          String   @id @default(cuid())
+  direction   String // IN | OUT
+  messageType String // FSU | FWB | FHL | FFR | FMA | SSM | ASM | CPMS
+  standard    String   @default("CIMP") // CIMP | CXML | ONERECORD | SSIM
+  channel     String   @default("SITA") // SITA | EMAIL | API | FILE
+  reference   String? // AWB number or flight no
+  awbNumber   String?
+  flightNo    String?
+  status      String   @default("PROCESSED") // QUEUED | SENT | RECEIVED | PROCESSED | FAILED
+  content     String   @default("")
+  error       String?
+  createdAt   DateTime @default(now())
+}
+
+model Discrepancy {
+  id             String  @id @default(cuid())
+  reference      String  @unique // DIS-2026-0001
+  awbId          String?
+  awb            Awb?    @relation(fields: [awbId], references: [id])
+  flightNo       String?
+  station        String
+  type           String // MISSING | FOUND | DAMAGED | OVER | SHORT | OFFLOAD | MISMATCH
+  piecesAffected Int     @default(0)
+  description    String  @default("")
+  status         String  @default("OPEN") // OPEN | INVESTIGATING | RESOLVED | CLOSED
+  resolution     String?
+  reportedBy     String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model DeliveryOrder {
+  id               String   @id @default(cuid())
+  doNumber         String   @unique
+  awbId            String
+  awb              Awb      @relation(fields: [awbId], references: [id])
+  consigneeName    String
+  consigneeCode    String? // participant code
+  piecesReleased   Int
+  isPartial        Boolean  @default(false)
+  chargesCollected Float    @default(0)
+  warehouseCharges Float    @default(0)
+  status           String   @default("PENDING") // PENDING | RELEASED | PARTIAL | CANCELLED
+  releasedAt       DateTime?
+  releasedBy       String?
+  // ---- ICHM Chapter 19 · Proof of Delivery capture ----
+  podName          String?   // person who physically received the freight
+  podIdType        String?   // CNIC | PASSPORT | COMPANY_ID | DRIVING_LICENCE
+  podIdNumber      String?
+  podVehicle       String?   // pickup vehicle registration
+  podSignatureRef  String?   // signature file/reference (scanned POD)
+  podCapturedAt    DateTime?
+  podRemarks       String?
+  remarks          String?
+  createdAt        DateTime @default(now())
+}
+
+// ------------------------------------------------------------
+// LOAD CONTROL DOCUMENTS
+// ------------------------------------------------------------
+
+model Notoc {
+  id          String   @id @default(cuid())
+  flightId    String
+  flight      Flight   @relation(fields: [flightId], references: [id])
+  document    String // rendered NOTOC text
+  items       Int      @default(0)
+  generatedBy String?
+  createdAt   DateTime @default(now())
+}
+
+model Manifest {
+  id            String   @id @default(cuid())
+  flightId      String
+  flight        Flight   @relation(fields: [flightId], references: [id])
+  type          String   @default("CARGO_MANIFEST") // PRE_MANIFEST | CARGO_MANIFEST | TRANSFER
+  document      String
+  totalPieces   Int      @default(0)
+  totalWeightKg Float    @default(0)
+  totalUlds     Int      @default(0)
+  createdAt     DateTime @default(now())
+}
+
+// ------------------------------------------------------------
+// CAPACITY CONTROL
+// ------------------------------------------------------------
+
+model Embargo {
+  id            String   @id @default(cuid())
+  origin        String   @default("*")
+  destination   String   @default("*")
+  commodityCode String?
+  reason        String
+  validFrom     DateTime
+  validTo       DateTime
+  active        Boolean  @default(true)
+  createdAt     DateTime @default(now())
+}
+
+model Allotment {
+  id            String   @id @default(cuid())
+  participantId String
+  participant   Participant @relation(fields: [participantId], references: [id])
+  flightNo      String // specific flight no or route
+  origin        String
+  destination   String
+  validFrom     DateTime
+  validTo       DateTime
+  weightKg      Float
+  volumeM3      Float
+  usedWeightKg  Float    @default(0)
+  status        String   @default("ACTIVE")
+  createdAt     DateTime @default(now())
+}
+
+// ------------------------------------------------------------
+// NOTIFICATIONS (outbox pattern — SMTP hook in production)
+// ------------------------------------------------------------
+
+model NotificationTemplate {
+  id        String   @id @default(cuid())
+  code      String   @unique // BOOKING_CONFIRMED | ARRIVAL_NOTICE | DISCREPANCY_ALERT...
+  subject   String
+  body      String
+  channel   String   @default("EMAIL")
+  active    Boolean  @default(true)
+  updatedAt DateTime @updatedAt
+}
+
+model EmailNotification {
+  id            String    @id @default(cuid())
+  to            String
+  subject       String
+  body          String
+  templateCode  String?
+  status        String    @default("QUEUED") // QUEUED | SENT | FAILED
+  awbNumber     String?   // shipment the mail is about (outbox filter)
+  recipientType String    @default("SHIPPER") // SHIPPER | CONSIGNEE | AGENT | OTHER
+  eventStatus   String?   // FSU status that triggered the mail (RCS/DEP/ARR/...)
+  sentAt        DateTime?
+  error         String?   // transport error line when FAILED
+  createdAt     DateTime  @default(now())
+  @@index([awbNumber])
+  @@index([status, createdAt])
+}
+
+// ------------------------------------------------------------
+// ATOMIC SEQUENCE COUNTERS (load-fix: count()-based refs collided
+// under concurrency; counters increment atomically instead)
+// ------------------------------------------------------------
+model Counter {
+  name  String @id
+  value Int    @default(0)
+}
+
+// ------------------------------------------------------------
+// RECORD EDIT LOCKS (CargoSpot-style concurrency control)
+// One user at a time may edit an AWB / flight / booking. A lock
+// is held by (entityType, entityId), carries a secret token used
+// for heartbeat + release, and expires if heartbeats stop.
+// ------------------------------------------------------------
+
+model EditLock {
+  id           String   @id @default(cuid())
+  entityType   String // AWB | FLIGHT | BOOKING
+  entityId     String // "555-12345675" | "SQX101" | "BKG-2026-00001"
+  lockedBy     String // username of holder
+  lockedByName String   // display name
+  station      String   // IATA station the holder works from
+  token        String // random secret — only holder can heartbeat/release
+  acquiredAt   DateTime @default(now())
+  heartbeatAt  DateTime @default(now())
+  expiresAt    DateTime
+  @@unique([entityType, entityId])
+  @@index([expiresAt])
+}
+
+// ------------------------------------------------------------
+// ONE RECORD (IATA ONE Record v2.0.0 — linked-data REST)
+// ------------------------------------------------------------
+
+// Runtime system settings — admin-controlled, DB-backed so an operator can
+// switch at runtime without a rebuild (open-source deployments differ: some
+// partners still live on SITA Type B C-IMP, others use IATA ONE Record).
+model Setting {
+  id        String   @id @default(cuid())
+  key       String   @unique // protocol_mode | (future: sita_address, ...)
+  value     String
+  updatedBy String? // admin username from the last change
+  updatedAt DateTime @updatedAt
+}
+
+model OneRecordObject {
+  id        String   @id @default(cuid())
+  uri       String   @unique // full ONE Record URI: https://skycargo.example/lr/piece/abc-01
+  type      String // Piece | Shipment | Waybill | Party | LogisticsEvent
+  payload   String // JSON-LD document (@context, @type, @id, key values)
+  version   Int      @default(1)
+  awbNumber String? // convenience link to the operational record
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ------------------------------------------------------------
+// REGULATORY — PLACI / ACI PRE-LOADING PROGRAMS
+// ICS2-EU · PACT-CA · PLACI-GB (UK) · PLACI-UAE
+// ------------------------------------------------------------
+
+model PlaciSubmission {
+  id              String    @id @default(cuid())
+  program         String // ICS2_EU | PACT_CA | PLACI_GB | PLACI_UAE
+  awbNumber       String
+  houseAwbNumber  String? // house-level data where the program demands it
+  flightNo        String?
+  origin          String
+  destination     String
+  status          String    @default("DRAFT") // DRAFT | LODGED | ACCEPTED | HOLD | RELEASED | CLEARED
+  riskLevel       String    @default("UNKNOWN") // HIGH | MEDIUM | LOW | UNKNOWN
+  elements        String    @default("{}") // JSON: lodged data elements (per program checklist)
+  missingElements String    @default("[]") // JSON array of required-but-absent elements
+  response        String? // JSON: authority response — MRN / CCN / DoD-DNL / decision
+  lodgedAt        DateTime?
+  decidedAt       DateTime?
+  createdBy       String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+// ------------------------------------------------------------
+// FINANCIAL — CASS / non-CASS / ICH
+// ------------------------------------------------------------
+
+model CassFile {
+  id            String   @id @default(cuid())
+  period        String // billing period YYYY-MM
+  airlineCode   String // SQX
+  direction     String   @default("OUT") // OUT = export billing to CASS agents, IN = import/interline
+  awbCount      Int
+  totalWeightKg Float
+  totalAmount   Float
+  currency      String   @default("USD")
+  status        String   @default("DRAFT") // DRAFT | SUBMITTED | ACCEPTED | DISPUTED
+  fileContent   String // CASS billing file body (CSV, CASSLink layout)
+  createdAt     DateTime @default(now())
+  @@unique([period, airlineCode, direction])
+}
+
+model NonCassInvoice {
+  id            String     @id @default(cuid())
+  invoiceNo     String     @unique
+  participantId String
+  participant   Participant @relation(fields: [participantId], references: [id])
+  period        String
+  awbCount      Int
+  amount        Float
+  currency      String     @default("USD")
+  status        String     @default("OPEN") // OPEN | PAID | OVERDUE
+  dueDate       DateTime
+  createdAt     DateTime   @default(now())
+}
+
+model IchSettlement {
+  id               String    @id @default(cuid())
+  period           String
+  counterpartyCode String // interline partner (EK, TK, BA...)
+  billedToThem     Float // we invoiced them
+  owedByUs         Float // they invoiced us
+  netAmount        Float // billedToThem - owedByUs (+ = we receive)
+  currency         String    @default("USD")
+  invoicesCount    Int       @default(0)
+  status           String    @default("DRAFT") // DRAFT | SUBMITTED | SETTLED
+  settlementDate   DateTime?
+  createdAt        DateTime  @default(now())
+  @@unique([period, counterpartyCode])
+}
+
+// ------------------------------------------------------------
+// GENERAL INVOICE · legacy "Gen.Invoice" entry screen (arbitrary-billing
+// document). Where CASS/non-CASS invoices are AWB-flow driven, this is the
+// free-form station invoice: warehouse/storage charges, documentation fees,
+// ground handling — product lines with SHC grouping, quantity, calc sign
+// (+/-) and per-line tax, tax-exclusion flag for accounting runs.
+// Lines are the source of truth; totals are COMPUTED on read (never stored)
+// so an edited line can never disagree with its header totals.
+// Deliberately NO DELETE endpoint: accounting documents are voided via
+// status CANCELLED, never deleted (audit trail).
+// ------------------------------------------------------------
+model GeneralInvoice {
+  id              String      @id @default(cuid())
+  invoiceNo       String      @unique // GI-2026-00001
+  station         String // issuing station IATA (LHE)
+  currency        String      @default("PKR")
+  invoiceType     String      @default("GEN") // GEN | WAREHOUSE | STORAGE | DOC
+  invoiceDate     DateTime
+  dueDate         DateTime
+  participantId   String? // billing party (null = walk-in customer)
+  participant     Participant? @relation(fields: [participantId], references: [id])
+  awbNumber       String? // related shipment when billed against one
+  customerRef     String?
+  invoiceTo       String? // printed payee name (participant name override)
+  excludeTax      Boolean     @default(false) // Exclude from accounting runs
+  taxPct          Float       @default(0) // header-level tax applied to lines w/o own tax
+  office          String?
+  remarks         String?
+  status          String      @default("OPEN") // OPEN | PAID | CANCELLED
+  paidAt          DateTime?
+  deliveryOrderId String? // source delivery order (Gen.Invoice button on DO)
+  lines           GeneralInvoiceLine[]
+  createdAt       DateTime    @default(now())
+  @@index([awbNumber])
+  @@index([participantId])
+}
+
+// ----------------------------------------------------------
+// CASH RECEIVING (Finance) · counter collections at the station
+// A receipt can settle a participant account, a specific AWB or a
+// walk-in payer · method captures CASH / CHEQUE / BANK / CARD / ONLINE
+// with the physical or bank reference kept for the day-end reconciliation.
+// ----------------------------------------------------------
+model CashReceipt {
+  id            String       @id @default(cuid())
+  receiptNo     String       @unique // CR-2026-00001
+  participantId String?      // account being settled (null = walk-in)
+  participant   Participant? @relation("CashReceipts", fields: [participantId], references: [id])
+  payerName     String?      // walk-in payer name when no participant
+  awbNumber     String?      // specific AWB settled by this receipt
+  amount        Float
+  currency      String       @default("PKR")
+  method        String       @default("CASH") // CASH | CHEQUE | BANK | CARD | ONLINE
+  reference     String?      // cheque number / bank transaction ref
+  remarks       String?
+  station       String       // receiving station IATA code
+  receivedBy    String       // username of the cashier
+  receivedAt    DateTime     @default(now())
+  @@index([participantId])
+  @@index([awbNumber])
+  @@index([receivedAt])
+}
+
+model GeneralInvoiceLine {
+  id          String         @id @default(cuid())
+  invoiceId   String
+  invoice     GeneralInvoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  product     String // WHC | STC | DOC | GHA ... product code
+  description String
+  shc         String? // SHC group the charge belongs to (PER, VAL...)
+  quantity    Float          @default(1)
+  unitPrice   Float          @default(0)
+  amount      Float // quantity * unitPrice (stored for audit, verified on read)
+  calcSign    String         @default("+") // + charge | - credit/discount
+  taxPct      Float          @default(0) // line tax overrides header tax when > 0
+  seq         Int            @default(0)
+  @@index([invoiceId])
+}
+
+// ------------------------------------------------------------
+// CARGOSPOT-STYLE DUTY CODES (import-user-rights reference)
+//
+// Champ Cargospot governs fine-grained access with "duty codes":
+//   _FULL_AWB   screen-specific duty   (underscore prefix)
+//   .BOOKING    duty GROUP             (dot prefix — expands to member codes)
+//   *AWB_...    client-specific duty   (asterisk prefix)
+//   HIST_AWB_   SUPER_-only assignment (trailing underscore)
+// Every assignment carries a PERMIT LEVEL 0..9 — the same code grants
+// different powers per level (e.g. DUTY_CODE_CTRL permit 1 = edit with
+// restrictions, permit 9 = unrestricted). Roles remain the coarse layer;
+// duties are the fine layer on top (defense in depth, not a replacement).
+// ------------------------------------------------------------
+model DutyCode {
+  id          String   @id @default(cuid())
+  code        String   @unique // 1..40 chars [A-Za-z0-9_.*-] · prefix is semantic
+  name        String // descriptive name (xlsx "Name" column)
+  kind        String   @default("SCREEN") // SCREEN (_x) | GROUP (.x) | CLIENT (*x) | STANDALONE (x_)
+  clientTag   String? // for CLIENT kind: which deployment the code belongs to
+  superOnly   Boolean  @default(false) // trailing '_' → only ADMIN/SUPER_ may grant
+  remarks     String? // permit-level documentation from the catalog
+  source      String   @default("CORE") // CORE | IMPORT (xlsx catalog import)
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+}
+
+// Group expansion table: a .GROUP duty aggregates member codes, each with
+// the permit level the group grants (Cargospot "Contains Duty Codes" table).
+model GroupDutyMember {
+  id        String   @id @default(cuid())
+  groupCode String
+  memberCode String
+  permit    Int      @default(0) // 0..9 permit granted via the group
+  @@unique([groupCode, memberCode])
+}
+
+// User assignment: one row per (user, code). Permit level 0..9.
+model UserDuty {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  code      String
+  permit    Int      @default(0)
+  grantedBy String? // username of the grantor (auditability)
+  createdAt DateTime @default(now())
+  @@unique([userId, code])
+  @@index([code])
+}
+
+// ------------------------------------------------------------
+// PER-PAGE USER CUSTOMIZATION ("sub ko customize krny ka option")
+// Every page/tool exposes a Customize menu persisted per (user, page):
+// column visibility/order, density, default query values (Cargospot
+// "Set Default Queries"), default values for new records ("Set Default
+// Value"), the delete-confirmation switch and Quick Links favourites.
+// Stored as validated JSON — sanitized server-side (size + shape caps)
+// so a malicious client cannot store an XSS bomb.
+// ------------------------------------------------------------
+model UserPreference {
+  id        String   @id @default(cuid())
+  username  String // caller username (demo users get 'demo:<role>')
+  pageKey   String // module id: bookings | flights | awb ...
+  prefs     String   @default("{}") // sanitized JSON blob
+  updatedAt DateTime @updatedAt
+  @@unique([username, pageKey])
+  @@index([username])
+}
+
+// ------------------------------------------------------------
+// PAGE PRESENCE — "who is working on this page right now"
+// Every 15s each open tab heartbeats {pageKey, recordRef?}; rows older
+// than 60s are pruned on read. Together with EditLocks (who is EDITING)
+// and the audit feed (what just changed) both users on the same page
+// see each other and each other's updates — the 1000-user sim asserts
+// that a losing concurrent editor receives the winner's identity (423).
+// ------------------------------------------------------------
+model PagePresence {
+  id        String   @id @default(cuid())
+  pageKey   String
+  username  String
+  name      String
+  role      String
+  station   String   @default("-")
+  recordRef String? // record the user has opened (AWB / booking id)
+  updatedAt DateTime @updatedAt
+  @@unique([username, pageKey])
+  @@index([pageKey, updatedAt])
+}
+
+// ------------------------------------------------------------
+// USER SCREEN HISTORY — "jo user jis screen per kam kry us ki history"
+// One row per page visit: the client posts ENTER on module switch and
+// LEAVE (with the measured duration) when the user navigates away.
+// Distinct from AuditLog (data mutations) and PagePresence (live now):
+// this is the longitudinal "who worked where, how long" record.
+// ------------------------------------------------------------
+model PageVisit {
+  id         String    @id @default(cuid())
+  username   String
+  name       String
+  role       String
+  station    String    @default("-")
+  pageKey    String // module id: bookings | awb | upu ...
+  pageTitle  String
+  recordRef  String?   // record the user had open when leaving (AWB no., booking ref)
+  enteredAt  DateTime
+  leftAt     DateTime?
+  durationMs Int       @default(0)
+  @@index([username, enteredAt])
+  @@index([pageKey, enteredAt])
+}
+
+// ------------------------------------------------------------
+// UPU POSTAL MAIL — Universal Postal Union air-mail carriage
+// Postal administrations tender mail to airlines under the UPU
+// Convention / Air Mail Manual (RE 501 surface-air dispatches,
+// IATA-UPU cargo routing). The carrier must keep mail segregated,
+// carry it under category priority rules and return dispatch
+// documents (CN 38/41/46). Two levels are modelled:
+//   UpuDispatch  — the RE/RL dispatch bag dossier (CN 38 entries)
+//   UpuMailItem  — individual mail items (CN22/CN23 customs data,
+//                  INSITU weight, category limits enforced)
+// Category weight limits are the standard UPU Convention values
+// (country variations exist): letter post 2 kg · large packet
+// 20 kg · parcel 30 kg · EMS 30 kg.
+// ------------------------------------------------------------
+model UpuDispatch {
+  id          String   @id @default(cuid())
+  dispatchNo  String   @unique // RE LHE KHI 0012 (RE + originOE + destOE + seq) — generated
+  category    String   @default("A") // UPU category: A (priority) | B (surface/economy)
+  mailClass   String   @default("LETTER") // LETTER | EMS | PARCEL | IAPS
+  originOe    String   // origin exchange office IMPC code (e.g. PKLHE)
+  destOe      String   // destination exchange office IMPC code
+  originPost  String   @default("") // originating postal administration (IMPD code)
+  destPost    String   @default("")
+  flightId    String?
+  flight      Flight?  @relation(fields: [flightId], references: [id])
+  flightNo    String?  // convenience copy for lists
+  dispatchDate DateTime
+  sealNo      String?  // bag seal number
+  bagCount    Int      @default(1)
+  totalItems  Int      @default(0)
+  totalWeightKg Float  @default(0)
+  cn38Number  String?  // CN 38 air mail bill
+  status      String   @default("PREPARED") // PREPARED | TENDERED | LOADED | IN_TRANSIT | ARRIVED | DELIVERED | RETURNED
+  remarks     String   @default("")
+  createdBy   String?
+  items       UpuMailItem[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  @@index([status])
+  @@index([dispatchDate])
+}
+
+model UpuMailItem {
+  id          String   @id @default(cuid())
+  dispatchId  String
+  dispatch    UpuDispatch @relation(fields: [dispatchId], references: [id], onDelete: Cascade)
+  itemId      String   // 13-character mail identifier (S10: RR123456789PK) or internal barcode
+  mailClass   String   @default("LETTER") // LETTER | EMS | PARCEL | IAPS
+  category    String   @default("A") // A | B
+  weightG     Int      @default(0) // INSITU scale weight in grams
+  dimsCm      String?  // "30x20x10" — recorded in cm regardless of booking unit
+  addressee   String   @default("")
+  senderName  String   @default("")
+  senderAddress String @default("")
+  contentsDescription String @default("") // CN22/CN23 item description
+  declaredValueSdr Float @default(0) // customs value in SDR
+  cn22Url     Boolean  @default(false) // CN22 applied (≤ 300 SDR, letter post)
+  cn23Form    Boolean  @default(false) // CN23 detailed declaration (> 300 SDR / parcel)
+  dutyPaid    Boolean  @default(false)
+  insured     Boolean  @default(false)
+  isProhibited Boolean @default(false) // flagged by the prohibited-articles check
+  status      String   @default("POSTED") // POSTED | DISPATCHED | ARRIVED | DELIVERED | RETURNED | DAMAGED | LOST
+  eventLog    String?  // JSON [{event, office, at}] UPU event trail (IPU, AA..)
+  remarks     String   @default("")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  @@unique([dispatchId, itemId])
+  @@index([itemId])
+  @@index([status])
+}
+
+// ------------------------------------------------------------
+// IATA MANUAL REGISTRY · edition tracking (ICHM workflow, Phase 0)
+// ------------------------------------------------------------
+model IataManual {
+  id                   String   @id @default(cuid())
+  code                 String   // ICHM | TACT | IGOM | ISAGO | DGR ...
+  title                String
+  edition              Int      // edition in use (8)
+  effectiveFrom        String   // 2024-01-01
+  effectiveTo          String   // 2024-12-31
+  source               String   @default("upload") // upload | purchased | reference
+  latestKnownEdition   Int?     // from IATA announcements (10)
+  latestKnownEffective String?  // 2026-01-01
+  updateStatus         String   @default("CURRENT") // CURRENT | UPDATE_REQUIRED | UP_TO_DATE
+  sectionsCount        Int      @default(0)
+  ingestedAt           DateTime @default(now())
+  notes                String?
+  @@unique([code, edition])
+}
+
+// ------------------------------------------------------------
+// ODLN · Operational Damage Limits Notice (ICHM Appendix F, Phase 1)
+// Per-component damage limits used to decide ULD serviceability.
+// Numeric limits pending Appendix F table extraction from remaining
+// OCR parts; stage matrix below is authoritative already.
+// ------------------------------------------------------------
+model OdlnLimit {
+  id         String  @id @default(cuid())
+  uldType    String  @default("*") // AKE | PMC | ... | * = all types
+  component  String  // Door | Panel | Base sheet | Net | Strap | Seat/rail ...
+  limitType  String  // TEAR | HOLE | DENT | CORROSION | MISSING | CRACK
+  maxValueCm Float?  // dimension limit (null = pending extraction)
+  repairable Boolean @default(true)
+  notes      String?
+  @@unique([uldType, component, limitType])
+}

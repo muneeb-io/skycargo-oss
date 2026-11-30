@@ -1,0 +1,476 @@
+openapi: 3.0.3
+info:
+  title: SkyCargo OSS — Air Cargo Management System API
+  version: 1.0.0
+  description: |
+    API-first air cargo management for low-cost and small-scale airlines.
+    Standards: IATA C-IMP (simplified subset), SSIM/SSM/ASM ingestion, e-AWB (FWB),
+    FHL, FSU, FFR, NOTOC (DGR), M/N/Q rating with rating-up.
+    Auth (demo): caller role passed via `x-user-role` header; production swap point
+    is `getRole()` in src/lib/api.ts (wire NextAuth/JWT there).
+servers:
+  - url: http://localhost:3000
+    description: Local development
+tags:
+  - name: Bookings
+  - name: AWB
+  - name: Flights
+  - name: ULD
+  - name: Rates
+  - name: Messaging
+  - name: Ops
+  - name: Admin
+paths:
+  /api/rates/quote:
+    post:
+      tags: [Rates]
+      summary: Live rating-engine quote (M/N/Q + contract rates + rating-up)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [origin, destination, pieces, grossWeightKg]
+              properties:
+                origin: { type: string, example: LHE }
+                destination: { type: string, example: DXB }
+                commodityCode: { type: string, default: GEN }
+                pieces: { type: integer, minimum: 1 }
+                grossWeightKg: { type: number }
+                volumeM3: { type: number }
+                participantId: { type: string, nullable: true, description: agent with contract rates }
+                declaredValue: { type: number, default: 0 }
+      responses:
+        '200':
+          description: Rated quote with full audit trace
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  quote:
+                    type: object
+                    properties:
+                      chargeableWeightKg: { type: number }
+                      appliedRateType: { type: string, enum: [M, N, Q] }
+                      appliedWeightBreak: { type: number, nullable: true }
+                      ratingUpApplied: { type: boolean }
+                      weightCharge: { type: number }
+                      valuationCharge: { type: number }
+                      totalCharge: { type: number }
+                      currency: { type: string }
+                      trace: { type: array, items: { type: string } }
+  /api/bookings:
+    get:
+      tags: [Bookings]
+      summary: List bookings (filters: status, participantId, flightId)
+      parameters:
+        - { in: query, name: status, schema: { type: string } }
+        - { in: query, name: participantId, schema: { type: string } }
+        - { in: query, name: flightId, schema: { type: string } }
+      responses:
+        '200': { description: Booking list }
+    post:
+      tags: [Bookings]
+      summary: Create booking (embargo + capacity checks, live quote)
+      parameters:
+        - { in: header, name: x-user-role, schema: { type: string }, example: AGENT }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [participantId, origin, destination, pieces, grossWeightKg]
+              properties:
+                participantId: { type: string }
+                flightId: { type: string, nullable: true }
+                origin: { type: string, minLength: 3, maxLength: 3 }
+                destination: { type: string, minLength: 3, maxLength: 3 }
+                pieces: { type: integer }
+                grossWeightKg: { type: number }
+                volumeM3: { type: number }
+                commodityCode: { type: string, default: GEN }
+                commodityDescription: { type: string }
+                specialHandlingCodes: { type: string }
+                paymentTerms: { type: string, enum: [PREPAID, COLLECT] }
+                isTemplate: { type: boolean }
+                isDgr: { type: boolean }
+                dgrDetails: { type: object }
+      responses:
+        '201': { description: Booking created with quote }
+        '400': { description: Embargo active / capacity exceeded / invalid data }
+  /api/bookings/{id}/confirm:
+    post:
+      tags: [Bookings]
+      summary: Confirm booking (re-validates capacity, queues confirmation email)
+      parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: Confirmed }
+        '400': { description: Wrong state or capacity exceeded }
+  /api/bookings/{id}/cancel:
+    post:
+      tags: [Bookings]
+      summary: Cancel booking (releases space)
+      parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: Cancelled }
+  /api/awb:
+    get:
+      tags: [AWB]
+      summary: List AWBs (search q, filter status)
+      responses:
+        '200': { description: AWB list }
+    post:
+      tags: [AWB]
+      summary: Issue AWB (stock serial draw, rating audit trail, FWB emission, BKD event)
+      parameters:
+        - { in: header, name: x-user-role, schema: { type: string }, example: AIRLINE_STAFF }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                bookingId: { type: string, description: issue from a CONFIRMED booking }
+                shipperName: { type: string }
+                consigneeName: { type: string }
+                handlingInfo: { type: string }
+                declaredValueCarriage: { type: number, default: 0 }
+                isNeutral: { type: boolean, default: false }
+      responses:
+        '201': { description: AWB issued, includes rating result }
+        '400': { description: Stock exhausted / booking not confirmed / DGR invalid }
+  /api/awb/{number}:
+    get:
+      tags: [AWB]
+      summary: AWB detail (events, houses, ULD assignments, DOs, discrepancies, rating trace)
+      parameters: [{ in: path, name: number, required: true, schema: { type: string }, example: '555-45600122' }]
+      responses:
+        '200': { description: Full AWB payload }
+        '404': { description: Not found }
+  /api/awb/{number}/status:
+    get:
+      tags: [AWB]
+      summary: Tracking timeline
+      parameters: [{ in: path, name: number, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: Events list }
+    post:
+      tags: [AWB]
+      summary: Post shipment status (state-machine validated, emits FSU message)
+      parameters: [{ in: path, name: number, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status, station]
+              properties:
+                status: { type: string, enum: [BKD, FOH, RCS, MAN, DEP, ARR, RCF, NFD, DLV, OFLD] }
+                station: { type: string, minLength: 3, maxLength: 3 }
+                eventTime: { type: string, format: date-time }
+                flightNo: { type: string }
+                remarks: { type: string }
+      responses:
+        '201': { description: Event + FSU message content }
+        '409': { description: Invalid transition }
+  /api/awb/{number}/cca:
+    post:
+      tags: [AWB]
+      summary: Issue CCA (correction advice) — amend AWB data post-issuance
+      parameters: [{ in: path, name: number, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string }
+                pieces: { type: integer }
+                grossWeightKg: { type: number }
+                chargeableWeightKg: { type: number }
+                weightCharge: { type: number }
+      responses:
+        '200': { description: CCA issued, before/after snapshot }
+  /api/house-awbs:
+    get:
+      tags: [AWB]
+      summary: List house AWBs
+      responses:
+        '200': { description: House list }
+    post:
+      tags: [AWB]
+      summary: Register house AWB under a master (consolidation) + optional FHL emission
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [masterAwbNumber, number, pieces, grossWeightKg]
+              properties:
+                masterAwbNumber: { type: string }
+                number: { type: string, description: forwarder's own HAWB number }
+                pieces: { type: integer }
+                grossWeightKg: { type: number }
+                sendFhl: { type: boolean, default: true }
+      responses:
+        '201': { description: House created (+FHL text when requested) }
+  /api/flights:
+    get:
+      tags: [Flights]
+      summary: List flights with load status
+      responses:
+        '200': { description: Flight list with load factors }
+    post:
+      tags: [Flights]
+      summary: Create single ad-hoc flight
+      responses:
+        '201': { description: Created }
+  /api/flights/import-ssim:
+    post:
+      tags: [Flights]
+      summary: Ingest SSIM (SSM/ASM Type 2 message) — upsert schedules, materialize flights 14 days, apply CNL advisories
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [content]
+              properties:
+                content: { type: string, description: raw SSM/ASM message }
+                fromDate: { type: string, format: date-time }
+                toDate: { type: string, format: date-time }
+      responses:
+        '201':
+          description: Import summary
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  schedulesCreated: { type: integer }
+                  schedulesUpdated: { type: integer }
+                  flightsCreated: { type: integer }
+                  advisoriesApplied: { type: integer }
+                  errors: { type: array, items: { type: string } }
+  /api/flights/{id}/manifest:
+    get:
+      tags: [Flights]
+      summary: Build cargo manifest (add ?persist=1 to store)
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+        - { in: query, name: persist, schema: { type: string, enum: ['0', '1'] } }
+      responses:
+        '200': { description: Manifest (structured + rendered text) }
+  /api/flights/{id}/notoc:
+    post:
+      tags: [Flights]
+      summary: Generate NOTOC from manifested DGR shipments
+      parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
+      responses:
+        '201': { description: NOTOC document (structured + text) }
+  /api/flights/{id}/loadplan:
+    get:
+      tags: [ULD]
+      summary: Load plan — assignments, available ULDs, unassigned AWBs, weight & balance
+      parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: Load plan }
+    post:
+      tags: [ULD]
+      summary: Assign shipment to ULD position (compatibility + gross weight + flight capacity checks)
+      parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [uldId, pieces, weightKg]
+              properties:
+                uldId: { type: string }
+                awbId: { type: string, nullable: true }
+                position: { type: string, example: 1L }
+                pieces: { type: integer }
+                weightKg: { type: number }
+                volumeM3: { type: number }
+      responses:
+        '201': { description: Assignment created }
+        '400': { description: Compatibility/weight/capacity violation }
+  /api/ulds:
+    get:
+      tags: [ULD]
+      summary: ULD inventory
+      responses:
+        '200': { description: ULD list }
+    post:
+      tags: [ULD]
+      summary: Register ULD
+      responses:
+        '201': { description: Created }
+    patch:
+      tags: [ULD]
+      summary: Update ULD status/location
+      responses:
+        '200': { description: Updated }
+  /api/rates:
+    get:
+      tags: [Rates]
+      summary: Tariff table + contract rates
+      responses:
+        '200': { description: Rates }
+    post:
+      tags: [Rates]
+      summary: Add tariff row (M/N/Q)
+      responses:
+        '201': { description: Created }
+  /api/messages:
+    get:
+      tags: [Messaging]
+      summary: C-IMP message log + email outbox + templates
+      responses:
+        '200': { description: Messages }
+    post:
+      tags: [Messaging]
+      summary: Inbound switchboard — detect & route FSU/FWB/FHL/FFR/SSM/ASM
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [content]
+              properties:
+                content: { type: string }
+                channel: { type: string, default: SITA }
+      responses:
+        '201': { description: Routing result }
+  /api/discrepancies:
+    get:
+      tags: [Ops]
+      summary: List discrepancies
+      responses:
+        '200': { description: List }
+    post:
+      tags: [Ops]
+      summary: Record discrepancy (queues ops alert)
+      responses:
+        '201': { description: Created }
+    patch:
+      tags: [Ops]
+      summary: Progress/close discrepancy
+      responses:
+        '200': { description: Updated }
+  /api/delivery-orders:
+    get:
+      tags: [Ops]
+      summary: List delivery orders
+      responses:
+        '200': { description: List }
+    post:
+      tags: [Ops]
+      summary: Create delivery order (AWB must be RCF/NFD; partial release supported)
+      responses:
+        '201': { description: Created }
+  /api/delivery-orders/{id}/release:
+    post:
+      tags: [Ops]
+      summary: Release cargo (final release posts DLV + FSU + completion)
+      parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: Released }
+  /api/participants:
+    get:
+      tags: [Admin]
+      summary: List participants (agents, GHA, interline)
+      responses:
+        '200': { description: List }
+    post:
+      tags: [Admin]
+      summary: Register participant
+      responses:
+        '201': { description: Created }
+  /api/users:
+    get:
+      tags: [Admin]
+      summary: Users with roles (RBAC)
+      responses:
+        '200': { description: List }
+    post:
+      tags: [Admin]
+      summary: Create user with role
+      responses:
+        '201': { description: Created }
+  /api/embargoes:
+    get:
+      tags: [Admin]
+      summary: List embargoes
+      responses:
+        '200': { description: List }
+    post:
+      tags: [Admin]
+      summary: Impose embargo
+      responses:
+        '201': { description: Created }
+    patch:
+      tags: [Admin]
+      summary: Lift/reinstate embargo
+      responses:
+        '200': { description: Updated }
+  /api/allotments:
+    get:
+      tags: [Admin]
+      summary: List capacity allotments
+      responses:
+        '200': { description: List }
+    post:
+      tags: [Admin]
+      summary: Allot capacity to agent/POS
+      responses:
+        '201': { description: Created }
+  /api/dashboard:
+    get:
+      tags: [Admin]
+      summary: KPIs (tonnage, revenue, load factor, status mix, live events)
+      responses:
+        '200': { description: Dashboard payload }
+components:
+  securitySchemes:
+    demoRoleHeader:
+      type: apiKey
+      in: header
+      name: x-user-role
+security:
+  - demoRoleHeader: []
+  /api/print-log:
+    post:
+      summary: Record a printed document (audit trail)
+      security: [{ demoUser: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [docType, refId]
+              properties:
+                docType: { type: string, example: AWB_FORM }
+                refId: { type: string, example: 555-45600122 }
+                refLabel: { type: string }
+                station: { type: string, example: LHE }
+                copies: { type: integer, minimum: 1, maximum: 50 }
+      responses:
+        '201': { description: logged }
+    get:
+      summary: Recent print audit entries (max 100)
+      security: [{ demoUser: [] }]
+      responses:
+        '200': { description: log list }

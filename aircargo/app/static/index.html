@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AirCargo One SaaS</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<div id="login" class="login-wrap">
+  <form class="login-card" onsubmit="return doLogin(event)">
+    <div class="brand">✈ AirCargo <b>One</b> SaaS</div>
+    <div class="sub">Modular air cargo platform — AWB 600a · Rating · PLACI · ONE Record · CASS</div>
+    <input id="lu" placeholder="username (e.g. ops.dxb)" autocomplete="username" required>
+    <input id="lp" type="password" placeholder="password" autocomplete="current-password" required>
+    <button type="submit">Sign in</button>
+    <div id="lerr" class="err"></div>
+  </form>
+</div>
+
+<div id="shell" class="shell hidden">
+  <aside class="side">
+    <div class="brand small">✈ AirCargo <b>One</b></div>
+    <div id="whoami" class="who"></div>
+    <nav id="nav"></nav>
+    <button class="helpbtn" onclick="toggleHelp(true)" title="Full-screen help (F1)">? Help</button>
+    <button class="logout" onclick="logout()">Sign out</button>
+  </aside>
+  <main id="main"></main>
+</div>
+
+<div id="helpOverlay" class="overlay hidden">
+  <div class="overlay-card">
+    <div class="ov-head"><b id="helpTitle">Help</b>
+      <button onclick="toggleHelp(false)">✕ Close</button></div>
+    <div id="helpBody" class="ov-body"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

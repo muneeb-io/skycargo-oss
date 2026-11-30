@@ -1,0 +1,108 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+!.env.example
+
+# vercel
+.vercel
+
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+local-*
+.claude
+.z-ai-config
+*.log
+dev.log
+dev.out.log
+test
+prompt
+
+server.log
+# Skills directory
+/skills/
+# database (dev sqlite) — runtime files never tracked; the schema lives in prisma/schema.prisma + sql/schema.sqlite.sql
+/db/*.db
+/db/*.db-journal
+/db/*.db-shm
+/db/*.db-wal
+
+# logs
+dev.log
+server.log
+
+# sandbox artifacts
+.zscripts/
+agent-ctx/
+download/
+upload/
+tests/*.sh
+examples/
+
+# sandbox / reference material — never ship in the OSS repo
+/aviator
+/aviator-ref
+/tool-results
+/download
+/public/aviator
+
+# isolated test database (recreated by tests/run.sh)
+/db/test.db
+/db/test.db-shm
+/db/test.db-wal
+
+# IATA manual raw text & structured extracts — copyright: never commit
+data/ichm/text/
+data/ichm/ichm_structured.json
+
+# sandbox one-shot artifacts
+.git-commit-msg.txt
+
+# IATA ONE Record reference copy — copyright: never commit
+/one-record-reference/
+
+# python artifacts (aircargo/ backend sub-project)
+__pycache__/
+*.pyc
+.coverage
+
+# sandbox one-shot artifacts
+--full-page
+
+# canonical test runner IS part of the repo (CI runs it) — exception to tests/*.sh
+!tests/run.sh
+
+# relative SQLite URLs resolve against prisma/ — never commit runtime DBs there
+/prisma/db/

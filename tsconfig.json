@@ -1,0 +1,55 @@
+{
+  "compilerOptions": {
+    "target": "ES2017",
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "noImplicitAny": false,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "react-jsx",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ]
+    }
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    // sandbox-only skill tooling (never part of the app build)
+    "skills",
+    // reference clones & sandbox artifacts — not part of the app build
+    "aviator",
+    "aviator-ref",
+    "one-record-reference",
+    "tool-results",
+    "download",
+    "aircargo",
+    // ops scripts run directly with bun, never through the Next.js tsc pass
+    "scripts",
+    // tests run under `bun test` (bun:test types), not the Next.js tsc pass
+    "tests"
+  ]
+}

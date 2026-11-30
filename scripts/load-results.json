@@ -1,0 +1,351 @@
+{
+  "base": "http://localhost:3000",
+  "phases": [
+    {
+      "phase": "warmup",
+      "vus": 10,
+      "durSec": 10.4,
+      "rows": [
+        {
+          "name": "GET /api/flights",
+          "rps": 9.7,
+          "count": 101,
+          "errors": 0,
+          "p50": 90,
+          "p95": 264,
+          "p99": 386,
+          "statuses": "200x101"
+        },
+        {
+          "name": "GET /api/awb",
+          "rps": 7.3,
+          "count": 76,
+          "errors": 0,
+          "p50": 97,
+          "p95": 199,
+          "p99": 391,
+          "statuses": "200x76"
+        },
+        {
+          "name": "POST /api/rates/quote",
+          "rps": 6,
+          "count": 62,
+          "errors": 0,
+          "p50": 126,
+          "p95": 263,
+          "p99": 4990,
+          "statuses": "200x62"
+        },
+        {
+          "name": "GET /api/awb/{n}/status",
+          "rps": 4.1,
+          "count": 42,
+          "errors": 0,
+          "p50": 161,
+          "p95": 263,
+          "p99": 5514,
+          "statuses": "200x42"
+        },
+        {
+          "name": "POST /api/bookings",
+          "rps": 2.7,
+          "count": 28,
+          "errors": 2,
+          "p50": 233,
+          "p95": 5479,
+          "p99": 5641,
+          "statuses": "409x2 201x26"
+        },
+        {
+          "name": "POST /api/awb/{n}/status",
+          "rps": 1.2,
+          "count": 12,
+          "errors": 5,
+          "p50": 203,
+          "p95": 5630,
+          "p99": 5630,
+          "statuses": "409x5 201x7"
+        }
+      ],
+      "totalRps": 31,
+      "errorPct": 2.2
+    },
+    {
+      "phase": "ramp-50",
+      "vus": 50,
+      "durSec": 15.8,
+      "rows": [
+        {
+          "name": "GET /api/flights",
+          "rps": 5.2,
+          "count": 82,
+          "errors": 7,
+          "p50": 478,
+          "p95": 8000,
+          "p99": 8001,
+          "statuses": "200x75"
+        },
+        {
+          "name": "GET /api/awb",
+          "rps": 3,
+          "count": 47,
+          "errors": 3,
+          "p50": 402,
+          "p95": 8000,
+          "p99": 8001,
+          "statuses": "200x44"
+        },
+        {
+          "name": "POST /api/rates/quote",
+          "rps": 2.3,
+          "count": 37,
+          "errors": 8,
+          "p50": 4502,
+          "p95": 8019,
+          "p99": 8019,
+          "statuses": "200x29"
+        },
+        {
+          "name": "GET /api/awb/{n}/status",
+          "rps": 1.8,
+          "count": 28,
+          "errors": 1,
+          "p50": 4467,
+          "p95": 7460,
+          "p99": 8001,
+          "statuses": "200x27"
+        },
+        {
+          "name": "POST /api/bookings",
+          "rps": 1,
+          "count": 15,
+          "errors": 5,
+          "p50": 763,
+          "p95": 8001,
+          "p99": 8001,
+          "statuses": "201x10 409x2"
+        },
+        {
+          "name": "POST /api/awb/{n}/status",
+          "rps": 0.6,
+          "count": 9,
+          "errors": 9,
+          "p50": 5081,
+          "p95": 8019,
+          "p99": 8019,
+          "statuses": "409x5"
+        }
+      ],
+      "totalRps": 13.8,
+      "errorPct": 15.1
+    },
+    {
+      "phase": "ramp-100",
+      "vus": 100,
+      "durSec": 10.4,
+      "rows": [
+        {
+          "name": "GET /api/flights",
+          "rps": 6,
+          "count": 62,
+          "errors": 25,
+          "p50": 2025,
+          "p95": 8001,
+          "p99": 8002,
+          "statuses": "200x37"
+        },
+        {
+          "name": "GET /api/awb",
+          "rps": 4.1,
+          "count": 43,
+          "errors": 20,
+          "p50": 2078,
+          "p95": 8001,
+          "p99": 8002,
+          "statuses": "200x23"
+        },
+        {
+          "name": "GET /api/awb/{n}/status",
+          "rps": 2.7,
+          "count": 28,
+          "errors": 14,
+          "p50": 8000,
+          "p95": 8001,
+          "p99": 8002,
+          "statuses": "200x14"
+        },
+        {
+          "name": "POST /api/rates/quote",
+          "rps": 2,
+          "count": 21,
+          "errors": 10,
+          "p50": 2104,
+          "p95": 8001,
+          "p99": 8001,
+          "statuses": "200x11"
+        },
+        {
+          "name": "POST /api/bookings",
+          "rps": 1.9,
+          "count": 20,
+          "errors": 20,
+          "p50": 8001,
+          "p95": 8002,
+          "p99": 8002,
+          "statuses": "409x2"
+        },
+        {
+          "name": "POST /api/awb/{n}/status",
+          "rps": 1.2,
+          "count": 13,
+          "errors": 13,
+          "p50": 8001,
+          "p95": 8002,
+          "p99": 8002,
+          "statuses": "409x2"
+        }
+      ],
+      "totalRps": 17.9,
+      "errorPct": 54.5
+    },
+    {
+      "phase": "ramp-250",
+      "vus": 250,
+      "durSec": 16.3,
+      "rows": [
+        {
+          "name": "GET /api/flights",
+          "rps": 10.8,
+          "count": 176,
+          "errors": 176,
+          "p50": 8004,
+          "p95": 8008,
+          "p99": 8008,
+          "statuses": ""
+        },
+        {
+          "name": "GET /api/awb",
+          "rps": 6.3,
+          "count": 103,
+          "errors": 103,
+          "p50": 8003,
+          "p95": 8005,
+          "p99": 8008,
+          "statuses": ""
+        },
+        {
+          "name": "POST /api/rates/quote",
+          "rps": 4.5,
+          "count": 74,
+          "errors": 74,
+          "p50": 8004,
+          "p95": 8008,
+          "p99": 8008,
+          "statuses": ""
+        },
+        {
+          "name": "GET /api/awb/{n}/status",
+          "rps": 4.5,
+          "count": 74,
+          "errors": 74,
+          "p50": 8003,
+          "p95": 8007,
+          "p99": 8008,
+          "statuses": ""
+        },
+        {
+          "name": "POST /api/bookings",
+          "rps": 3,
+          "count": 49,
+          "errors": 49,
+          "p50": 8004,
+          "p95": 8005,
+          "p99": 8008,
+          "statuses": ""
+        },
+        {
+          "name": "POST /api/awb/{n}/status",
+          "rps": 1.5,
+          "count": 24,
+          "errors": 24,
+          "p50": 8004,
+          "p95": 8005,
+          "p99": 8005,
+          "statuses": ""
+        }
+      ],
+      "totalRps": 30.6,
+      "errorPct": 100
+    },
+    {
+      "phase": "ramp-500",
+      "vus": 500,
+      "durSec": 16.3,
+      "rows": [
+        {
+          "name": "GET /api/flights",
+          "rps": 21.9,
+          "count": 358,
+          "errors": 314,
+          "p50": 8004,
+          "p95": 8011,
+          "p99": 8012,
+          "statuses": "200x44"
+        },
+        {
+          "name": "GET /api/awb",
+          "rps": 11.9,
+          "count": 194,
+          "errors": 174,
+          "p50": 8004,
+          "p95": 8011,
+          "p99": 8012,
+          "statuses": "200x20"
+        },
+        {
+          "name": "GET /api/awb/{n}/status",
+          "rps": 9.4,
+          "count": 153,
+          "errors": 141,
+          "p50": 8004,
+          "p95": 8011,
+          "p99": 8012,
+          "statuses": "200x12"
+        },
+        {
+          "name": "POST /api/rates/quote",
+          "rps": 8.8,
+          "count": 143,
+          "errors": 132,
+          "p50": 8004,
+          "p95": 8011,
+          "p99": 8012,
+          "statuses": "200x11"
+        },
+        {
+          "name": "POST /api/bookings",
+          "rps": 5.7,
+          "count": 93,
+          "errors": 93,
+          "p50": 8003,
+          "p95": 8010,
+          "p99": 8021,
+          "statuses": ""
+        },
+        {
+          "name": "POST /api/awb/{n}/status",
+          "rps": 3.6,
+          "count": 59,
+          "errors": 59,
+          "p50": 8004,
+          "p95": 8011,
+          "p99": 8012,
+          "statuses": "409x4"
+        }
+      ],
+      "totalRps": 61.3,
+      "errorPct": 91.3
+    }
+  ],
+  "awbPool": 8
+}

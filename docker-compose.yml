@@ -1,0 +1,55 @@
+# ============================================================
+# SkyCargo OSS · docker compose
+#
+# Noob quickstart (SQLite, zero extra setup):
+#   docker compose up --build          # app on http://localhost:3000
+#   demo data is seeded automatically on first boot
+#
+# Optional PostgreSQL service (only if you switch the Prisma
+# datasource provider to "postgresql"):
+#   docker compose --profile postgres up --build
+# ============================================================
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: file:/app/db/custom.db
+      NODE_ENV: production
+      # REQUIRED for real logins (POST /api/auth/login). Generate once:
+      #   echo "AUTH_SECRET=$(openssl rand -base64 48)" >> .env
+      # compose reads .env automatically; keep DEMO_AUTH unset in prod.
+      AUTH_SECRET: ${AUTH_SECRET:-}
+      DEMO_AUTH: ${DEMO_AUTH:-0}
+    ports:
+      - '${APP_PORT:-3000}:3000'
+    volumes:
+      - appdata:/app/db
+    healthcheck:
+      test: ['CMD', 'node', '-e', "fetch('http://localhost:3000/api').then(r=>process.exit(0)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    profiles: ['postgres']
+    environment:
+      POSTGRES_USER: skycargo
+      POSTGRES_PASSWORD: skycargo_dev_change_me
+      POSTGRES_DB: skycargo
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U skycargo']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+volumes:
+  appdata:
+  pgdata:

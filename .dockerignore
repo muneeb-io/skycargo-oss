@@ -1,0 +1,26 @@
+# keep the image lean — nothing runtime-relevant below
+node_modules
+.next
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+db
+*.db
+*.log
+dev.log
+server.log
+tests
+docs
+scripts
+data
+download
+upload
+tool-results
+agent-ctx
+skills
+Dockerfile
+docker-compose.yml
+README.md
+LICENSE

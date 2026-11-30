@@ -1,0 +1,680 @@
+{
+ "manual": {
+  "code": "ICHM",
+  "title": "IATA Cargo Handling Manual",
+  "edition": 8,
+  "effective": "2024-01-01/2024-12-31",
+  "source": "user-upload OCR parts 1-7"
+ },
+ "chapters": [
+  {
+   "num": 1,
+   "title": "Book & Plan Shipments",
+   "sections": [
+    {
+     "path": "1.1",
+     "title": "Receive Shippers' Request & Check Security Status"
+    },
+    {
+     "path": "1.2",
+     "title": "Receive Shipper Freight Information"
+    },
+    {
+     "path": "1.3",
+     "title": "Plan the Routing-Direct or Consolidation"
+    },
+    {
+     "path": "1.4",
+     "title": "Request Capacity Against Forwarder or Carrier Inventories"
+    },
+    {
+     "path": "1.6",
+     "title": "Create Route Maps (A2A/D2D) & Share*"
+    },
+    {
+     "path": "1.8",
+     "title": "Mail Contracting and Planning between Post and Carrier"
+    }
+   ]
+  },
+  {
+   "num": 2,
+   "title": "Pick-up from the Shipper",
+   "sections": [
+    {
+     "path": "2.1",
+     "title": "Labelling Freight (by Shipper)"
+    },
+    {
+     "path": "2.3",
+     "title": "Pick-up Freight"
+    },
+    {
+     "path": "2.4",
+     "title": "Mail Receipt by Post from Sender"
+    }
+   ]
+  },
+  {
+   "num": 3,
+   "title": "Receive Freight at Forwarder Branch",
+   "sections": [
+    {
+     "path": "3.1",
+     "title": "Arrival of the Truck at the Forwarder Branch Facility"
+    },
+    {
+     "path": "3.2",
+     "title": "Verify Physical Integrity of Cargo & Check/Apply Labelling"
+    },
+    {
+     "path": "3.3",
+     "title": "Check if Information Matches the Actual Freight and Security"
+    },
+    {
+     "path": "3.4",
+     "title": "Check the Accuracy of the Booking & Adjust if Needed"
+    },
+    {
+     "path": "3.5",
+     "title": "Create Shipment Record"
+    },
+    {
+     "path": "3.6",
+     "title": "Sort & Transfer Freight to Build or Storage Locations"
+    }
+   ]
+  },
+  {
+   "num": 4,
+   "title": "Transfer to Forwarder Hub",
+   "sections": [
+    {
+     "path": "4.1",
+     "title": "Confirm Information to the Hub"
+    },
+    {
+     "path": "4.2",
+     "title": "Issue Loading List for Truck to Hub and Load Freight"
+    }
+   ]
+  },
+  {
+   "num": 5,
+   "title": "Prepare Export Shipments",
+   "sections": [
+    {
+     "path": "5.1",
+     "title": "Arrival and Unload of Truck at the Forwarder Hub"
+    },
+    {
+     "path": "5.2",
+     "title": "Verify the Physical Integrity of the Truckload"
+    },
+    {
+     "path": "5.3",
+     "title": "Check the Security Status of the Shipment"
+    },
+    {
+     "path": "5.4",
+     "title": "Create Shipment Record & Consolidation Manifest"
+    },
+    {
+     "path": "5.5",
+     "title": "Send Freight Picking Instructions to Warehouse"
+    },
+    {
+     "path": "5.6",
+     "title": "Prepare Shipment for Export"
+    }
+   ]
+  },
+  {
+   "num": 6,
+   "title": "Transfer Shipment to the Carrier Domain",
+   "sections": [
+    {
+     "path": "6.1",
+     "title": "Issue Loading List for Truck to Carrier/Load Freight"
+    },
+    {
+     "path": "6.3",
+     "title": "Transmit Forwarder Information to Carrier"
+    },
+    {
+     "path": "6.4",
+     "title": "Arrival of Truck at Carrier Domain"
+    }
+   ]
+  },
+  {
+   "num": 7,
+   "title": "Receive Shipments into the Carrier Domain",
+   "sections": [
+    {
+     "path": "7.1",
+     "title": "Channel Forwarder Information to Applicable Parties"
+    },
+    {
+     "path": "7.2",
+     "title": "Assign Unloading Slot and Position to Delivery Truck"
+    },
+    {
+     "path": "7.3",
+     "title": "Validate Security/Customs Status Truck"
+    },
+    {
+     "path": "7.4",
+     "title": "Unload Truck/Receive Transfer Shipments"
+    },
+    {
+     "path": "7.4.1",
+     "title": "Unload Truck"
+    },
+    {
+     "path": "7.4.2",
+     "title": "Receive Shipments Transferred from other Carriers"
+    },
+    {
+     "path": "7.5",
+     "title": "Secure Cargo as Applicable"
+    },
+    {
+     "path": "7.6",
+     "title": "Check if Booking Information Matches the Actual Freight"
+    }
+   ]
+  },
+  {
+   "num": 8,
+   "title": "Accept Shi:pments as Ready for Carriage",
+   "sections": [
+    {
+     "path": "8.1",
+     "title": "Verify if Shipments are Security Cleared"
+    },
+    {
+     "path": "8.2",
+     "title": "Perform Ready for Carriage Checks"
+    },
+    {
+     "path": "8.2.1",
+     "title": "Document Check against Actual Cargo and Regulations"
+    },
+    {
+     "path": "8.2.2",
+     "title": "Acceptance of Special Cargo"
+    },
+    {
+     "path": "8.3",
+     "title": "Validate Information against the Booking and Update"
+    }
+   ]
+  },
+  {
+   "num": 9,
+   "title": "Prepare Cargo for Transport",
+   "sections": [
+    {
+     "path": "9.1",
+     "title": "Receive Transit Shipments"
+    },
+    {
+     "path": "9.2",
+     "title": "Shipments in Transit are Security Cleared"
+    },
+    {
+     "path": "9.3",
+     "title": "Plan Flight & Send Build-up Plan to Warehouse"
+    },
+    {
+     "path": "9.4",
+     "title": "Collect Freight & Unitise as Planned (Cargo Build Up on ULDs)"
+    },
+    {
+     "path": "9.4.1",
+     "title": "Prepare ULDs and Accessories"
+    },
+    {
+     "path": "9.4.1.1",
+     "title": "Serviceability Checks on a Container"
+    },
+    {
+     "path": "9.4.1.2",
+     "title": "Serviceability Checks on a Pallet"
+    },
+    {
+     "path": "9.4.1.3",
+     "title": "Serviceability Checks on a Net"
+    },
+    {
+     "path": "9.4.2",
+     "title": "Collect Freight"
+    },
+    {
+     "path": "9.4.3",
+     "title": "Prepare Bulk Loads"
+    },
+    {
+     "path": "9.4.4",
+     "title": "Unitise Freight as Planned"
+    },
+    {
+     "path": "9.4.4.1",
+     "title": "Weight Spreading"
+    },
+    {
+     "path": "9.4.4.2",
+     "title": "Centre of Gravity Requirements"
+    },
+    {
+     "path": "9.4.5",
+     "title": "Raising of Freight"
+    },
+    {
+     "path": "9.4.5.1",
+     "title": "Stacking of Packages"
+    },
+    {
+     "path": "9.4.5.3",
+     "title": "Tie-Oown Material and Attachment Points"
+    },
+    {
+     "path": "9.4.6",
+     "title": "ULD Close Out"
+    },
+    {
+     "path": "9.4.6.2",
+     "title": "ULD Build-Up of Specia1 Loads 1"
+    },
+    {
+     "path": "9.4.7",
+     "title": "The ULD Tag"
+    },
+    {
+     "path": "9.4.8",
+     "title": "Safety Check after ULD Build .. Up"
+    },
+    {
+     "path": "9.5",
+     "title": "Consolidate Information"
+    }
+   ]
+  },
+  {
+   "num": 10,
+   "title": "Send Shipments to the Flight",
+   "sections": [
+    {
+     "path": "10.2",
+     "title": "Move Shipments from Hold Area to Aircraft"
+    },
+    {
+     "path": "10.3",
+     "title": "Load the Aircraft as per Load Plan"
+    },
+    {
+     "path": "10.4",
+     "title": "Resolve Discrepancies"
+    },
+    {
+     "path": "10.5",
+     "title": "Departure of the Aircraft"
+    },
+    {
+     "path": "10.6",
+     "title": "Mail/Flight Manifest, Loading and Carriage"
+    }
+   ]
+  },
+  {
+   "num": 11,
+   "title": "Distribute Information",
+   "sections": [
+    {
+     "path": "11.1.1",
+     "title": "Departure Flight Records"
+    }
+   ]
+  },
+  {
+   "num": 12,
+   "title": "Unload and Dispatch Shipment to",
+   "sections": [
+    {
+     "path": "12.1",
+     "title": "Arrive Flight at Destination Airport"
+    },
+    {
+     "path": "12.2",
+     "title": "Unload Flight"
+    },
+    {
+     "path": "12.3",
+     "title": "Move Shipments to the Appropriate Facility"
+    }
+   ]
+  },
+  {
+   "num": 13,
+   "title": "Check-in Shipments",
+   "sections": [
+    {
+     "path": "13.1",
+     "title": "Receive Shipments in Warehouse"
+    },
+    {
+     "path": "13.1.1",
+     "title": "ULD Breakdown (See ULDR Section 9.8 and AHM 426)"
+    },
+    {
+     "path": "13.1.3",
+     "title": "Return to Storage (See ULDR Section 9.3)"
+    },
+    {
+     "path": "13.2",
+     "title": "Move Shipments in Transit to Appropriate Location"
+    },
+    {
+     "path": "13.3",
+     "title": "Move Shipments to be Transferred to Other Carrier"
+    },
+    {
+     "path": "13.3.1",
+     "title": "Transfer of ULD"
+    }
+   ]
+  },
+  {
+   "num": 14,
+   "title": "Arrive Shipments",
+   "sections": [
+    {
+     "path": "14.1",
+     "title": "Store Freight for Import"
+    },
+    {
+     "path": "14.3",
+     "title": "Handover of Documents to Consignee or Forwarder"
+    }
+   ]
+  },
+  {
+   "num": 15,
+   "title": "Handover the Freight to the Forwarder",
+   "sections": [
+    {
+     "path": "15.1",
+     "title": "Check the Customs Release Status"
+    },
+    {
+     "path": "15.2",
+     "title": "Prepare the Freight for Handover"
+    },
+    {
+     "path": "15.3",
+     "title": "Handover the Freight to the Forwarder"
+    },
+    {
+     "path": "15.3.1",
+     "title": "Import Flight and Shipment Records"
+    }
+   ]
+  },
+  {
+   "num": 16,
+   "title": "Arrive Shipment at Forwarder Hub",
+   "sections": [
+    {
+     "path": "16.1",
+     "title": "Depart Freight for Forwarder Hub"
+    },
+    {
+     "path": "16.2",
+     "title": "Arrive/Unload Truck at Forwarder Hub"
+    },
+    {
+     "path": "16.3",
+     "title": "Check Shipment Details Against Expected (After Breakdown)"
+    },
+    {
+     "path": "16.4",
+     "title": "Resolve Discrepancies"
+    },
+    {
+     "path": "16.5",
+     "title": "Issue Loading List for On-carriage or Delivery"
+    },
+    {
+     "path": "16.6",
+     "title": "Mail Receipt by Post from Carrier"
+    }
+   ]
+  },
+  {
+   "num": 17,
+   "title": "Transfer Shipment to Forwarder Branch Facility",
+   "sections": [
+    {
+     "path": "17.1",
+     "title": "Depart Truck to Forwarder Branch Facility"
+    },
+    {
+     "path": "17.2",
+     "title": "Arrive/Unload Truck at Forwarder Branch Facility"
+    },
+    {
+     "path": "17.3",
+     "title": "CheckNerify Physical Integrity of Truckload"
+    },
+    {
+     "path": "17.4",
+     "title": "Resolve Discrepancies"
+    }
+   ]
+  },
+  {
+   "num": 18,
+   "title": "load Truck and Produce Run Sheet",
+   "sections": [
+    {
+     "path": "18.1",
+     "title": "Contact Customer for Handover Instructions"
+    },
+    {
+     "path": "18.2",
+     "title": "Pick up of Freight by Customer"
+    },
+    {
+     "path": "18.3",
+     "title": "Issue Loading List for Truck to Consignee/Load Truck"
+    },
+    {
+     "path": "18.4",
+     "title": "Depart Truck from Forwarder Branch Facility to Consignee"
+    },
+    {
+     "path": "18.5",
+     "title": "Mail Preparation by Post and Handover to Addressee"
+    }
+   ]
+  },
+  {
+   "num": 19,
+   "title": "Deliver, Obtain Proof of Delivery (POD)",
+   "sections": [
+    {
+     "path": "19.1",
+     "title": "Make Delivery & Capture POD Data"
+    },
+    {
+     "path": "19.2",
+     "title": "Upload POD Information to System"
+    }
+   ]
+  }
+ ],
+ "appendices": [
+  {
+   "letter": "A",
+   "title": "Glossary",
+   "sections": []
+  },
+  {
+   "letter": "B",
+   "title": "Abbreviations",
+   "sections": []
+  },
+  {
+   "letter": "C",
+   "title": "Cargo SGHA",
+   "sections": [
+    {
+     "path": "5.1",
+     "title": "Cargo and Mail Handling-General"
+    },
+    {
+     "path": "5.2",
+     "title": "Customs Control"
+    },
+    {
+     "path": "5.3",
+     "title": "Documentation Handling"
+    },
+    {
+     "path": "5.4",
+     "title": "Physical Handling Outbound/Inbound"
+    },
+    {
+     "path": "5.4.1",
+     "title": "Accept cargo, ensuring that"
+    },
+    {
+     "path": "5.4.2",
+     "title": "Tally and assemble cargo for dispatch"
+    },
+    {
+     "path": "5.4.3",
+     "title": "Prepare"
+    },
+    {
+     "path": "5.5",
+     "title": "Transfer/Transit Cargo"
+    },
+    {
+     "path": "5.5.1",
+     "title": "Identify transfer/transit cargo"
+    },
+    {
+     "path": "5.6",
+     "title": "Post Office Mail"
+    },
+    {
+     "path": "5.6.1",
+     "title": "Check"
+    },
+    {
+     "path": "5.6.6",
+     "title": "Distribute incoming and/or outgoing post office mail documents"
+    }
+   ]
+  },
+  {
+   "letter": "D",
+   "title": "Cargo SLA",
+   "sections": []
+  },
+  {
+   "letter": "E",
+   "title": "Segregation Chart",
+   "sections": []
+  },
+  {
+   "letter": "F",
+   "title": "Operational Damage Limits Notice (ODLN)",
+   "sections": []
+  },
+  {
+   "letter": "G",
+   "title": "Mail Handling Pre-Conditions (PC)",
+   "sections": []
+  },
+  {
+   "letter": "H",
+   "title": "Annexes to Mail Handling",
+   "sections": []
+  },
+  {
+   "letter": "I",
+   "title": "Irregularity Handling",
+   "sections": []
+  },
+  {
+   "letter": "J",
+   "title": "Cargo Handling Task List",
+   "sections": [
+    {
+     "path": "7.1",
+     "title": "Channel Forwarder Information"
+    },
+    {
+     "path": "7.2",
+     "title": "Assign unloading slot and"
+    },
+    {
+     "path": "7.3",
+     "title": "Validate Security/Customs"
+    },
+    {
+     "path": "7.4",
+     "title": "Unload truck/Receive transfer Unload and verify security"
+    },
+    {
+     "path": "7.6",
+     "title": "Check if booking information"
+    },
+    {
+     "path": "8.1",
+     "title": "Verify If Shipments are security"
+    },
+    {
+     "path": "8.2",
+     "title": "Perform Ready for Carriage Check freight and accept"
+    },
+    {
+     "path": "8.3",
+     "title": "Validate Information Against"
+    },
+    {
+     "path": "9.1",
+     "title": "Receive Transit Shipments from Check transit shipments &"
+    },
+    {
+     "path": "9.2",
+     "title": "Shipments in Transit are"
+    },
+    {
+     "path": "9.3",
+     "title": "Plan Flight & Send Booking List Send Build up plan lo Cargo"
+    },
+    {
+     "path": "9.4",
+     "title": "Collect Freight & Unitlse as"
+    },
+    {
+     "path": "9.5",
+     "title": "Consolidate Information Comply with special load"
+    },
+    {
+     "path": "10.1",
+     "title": "Move Shipments from Secure loads on transport"
+    }
+   ]
+  },
+  {
+   "letter": "K",
+   "title": "Cargo Build-Up Competency Training",
+   "sections": []
+  }
+ ]
+}

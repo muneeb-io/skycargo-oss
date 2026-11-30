@@ -1,0 +1,227 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-plex-sans);
+  --font-mono: var(--font-plex-mono);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  /* Nested corners (design rule): outer radius 16px, inner radius 8px.
+   * sm/md land on inner elements (buttons, inputs, badges, selects);
+   * lg/xl land on surfaces (cards, dialogs, panels). */
+  --radius-sm: calc(var(--radius) - 8px);
+  --radius-md: calc(var(--radius) - 8px);
+  --radius-lg: var(--radius);
+  --radius-xl: var(--radius);
+}
+
+:root {
+  /* ONE dark accent + neutral surfaces. Background #f4f5f8, white cards,
+   * ink-navy #10192b as the single accent (sidebar, buttons, active states). */
+  --radius: 1rem;
+  --background: #f4f5f8;
+  --foreground: #171c26;
+  --card: #ffffff;
+  --card-foreground: #171c26;
+  --popover: #ffffff;
+  --popover-foreground: #171c26;
+  --primary: #10192b;
+  --primary-foreground: #f7f9fc;
+  --secondary: #eef0f4;
+  --secondary-foreground: #2c3546;
+  --muted: #eef0f4;
+  --muted-foreground: #5c6575;
+  --accent: #e9ecf1;
+  --accent-foreground: #2c3546;
+  --destructive: #d92d20;
+  --border: #e1e5ec;
+  --input: #d6dbe3;
+  --ring: #10192b;
+  --chart-1: #10192b;
+  --chart-2: #64748b;
+  --chart-3: #b45309;
+  --chart-4: #b91c1c;
+  --chart-5: #0f766e;
+  --sidebar: #10192b;
+  --sidebar-foreground: #e6eaf2;
+  --sidebar-primary: #56688c;
+  --sidebar-primary-foreground: #f7f9fc;
+  --sidebar-accent: #1b2740;
+  --sidebar-accent-foreground: #e6eaf2;
+  --sidebar-border: #2a3550;
+  --sidebar-ring: #56688c;
+}
+
+.dark {
+  --background: #0c111c;
+  --foreground: #e6eaf2;
+  --card: #131a29;
+  --card-foreground: #e6eaf2;
+  --popover: #131a29;
+  --popover-foreground: #e6eaf2;
+  --primary: #e6eaf2;
+  --primary-foreground: #10192b;
+  --secondary: #1b2740;
+  --secondary-foreground: #e6eaf2;
+  --muted: #1b2740;
+  --muted-foreground: #9aa5b8;
+  --accent: #1b2740;
+  --accent-foreground: #e6eaf2;
+  --destructive: #f04438;
+  --border: rgba(255, 255, 255, 0.12);
+  --input: rgba(255, 255, 255, 0.16);
+  --ring: #56688c;
+  --chart-1: #e6eaf2;
+  --chart-2: #94a3b8;
+  --chart-3: #d97706;
+  --chart-4: #ef4444;
+  --chart-5: #14b8a6;
+  --sidebar: #0c111c;
+  --sidebar-foreground: #e6eaf2;
+  --sidebar-primary: #56688c;
+  --sidebar-primary-foreground: #f7f9fc;
+  --sidebar-accent: #131a29;
+  --sidebar-accent-foreground: #e6eaf2;
+  --sidebar-border: rgba(255, 255, 255, 0.1);
+  --sidebar-ring: #56688c;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  /* Lucide line icons: consistent 1.75px stroke everywhere (design rule 2).
+   * CSS beats the SVG presentation attribute, so this normalizes every icon
+   * in the app without touching each call site. */
+  svg.lucide {
+    stroke-width: 1.75;
+  }
+  /* ---- Fluid UI scale (user spec: best fit from 480p to 8K) ----
+   * One rem-based knob scales every Tailwind size in the app
+   * (text-xs/…/text-2xl, h-8 buttons, p-3 paddings are all rem-based).
+   * Progression at the reference resolutions:
+   *   480p  (720×480)   ≈ 14.0px  (clamp floor · compact mobile/laptop-low)
+   *   720p  (1280×720)  ≈ 14.9px
+   *   1080p (1920×1080) ≈ 15.9px  (shadcn default feel)
+   *   1440p (2560×1440) ≈ 16.8px
+   *   2160p (3840×2160) ≈ 18.8px
+   *   4320p (7680×4320) = 20px    (clamp cap · tables stay sane)
+   * Slope 0.15vw keeps the delta gentle between adjacent tiers. */
+  html {
+    font-size: clamp(14px, 13px + 0.15vw, 20px);
+  }
+}
+
+/* ---- App frame (user spec: sidebar glued to the left bezel, header glued
+ * to the top, footer glued to the bottom, only the center scrolls) ----
+ * Classic 100vh first, modern dynamic-viewport override second — mobile
+ * browser chrome (URL bar) shrinking/expanding never clips the footer. */
+.app-frame {
+  height: 100vh;
+  height: 100dvh;
+}
+
+/* monospace data viewers (manifest / NOTOC / C-IMP messages) */
+.teletext {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 11.5px;
+  line-height: 1.45;
+  white-space: pre;
+  overflow-x: auto;
+}
+
+/* thin scrollbars for long lists */
+.scroll-thin::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.scroll-thin::-webkit-scrollbar-thumb {
+  background: #c3cad6;
+  border-radius: 3px;
+}
+.scroll-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* PERF (fast scrolling): keep heavy paint work out of the scroll path.
+ * `overscroll-behavior: contain` stops scroll-chain bounce jank between
+ * nested scroll areas (zero visual change), and offscreen list items skip
+ * paint/layer work until scrolled into view (content-visibility is a pure
+ * rendering hint — pixels are unchanged). Annotate long card lists with
+ * data-perf="row" to opt them in. */
+.scroll-thin {
+  overscroll-behavior: contain;
+}
+/* Data tables: rows outside the viewport skip layout/paint entirely.
+ * Pure rendering hint — borders, stripes and sticky headers are
+ * unchanged; `auto` lets the browser self-correct row heights after
+ * first paint so the scrollbar never jumps. Older browsers that
+ * don't support content-visibility simply ignore this rule. */
+main table tbody tr {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 52px;
+}
+main .card-list-item,
+main [data-perf="row"] {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 44px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* CARGO HELPER FACE · live field feedback.
+ * One-shot animation triggered by a state change (invalid keystroke),
+ * 350ms ease-out, no loop: complies with the "animate only on user
+ * action" rule. */
+@keyframes face-shake {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-9deg); }
+  75% { transform: rotate(9deg); }
+}
+.face-angry {
+  animation: face-shake 0.35s ease-out;
+  transform-origin: center;
+}
+

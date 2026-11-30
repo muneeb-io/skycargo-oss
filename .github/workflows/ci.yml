@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Prisma generate
+        run: bunx prisma generate
+
+      - name: Push schema (SQLite)
+        run: bunx prisma db push --accept-data-loss
+        env:
+          DATABASE_URL: file:./db/custom.db
+
+      - name: Lint
+        run: bun run lint
+
+      # run.sh pushes the schema into the ISOLATED test DB (db/test.db) first —
+      # a bare `bun test` would hit an empty test file and fail on fixtures.
+      - name: All tests (unit + integration + security)
+        run: bash tests/run.sh all
