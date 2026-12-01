@@ -10,22 +10,20 @@ End-to-end cargo operations: agent bookings → e-AWB issuance → warehouse & U
 
 ## 📸 Screenshots
 
-| Operations Dashboard | AWB · IATA Resolution 600a |
+| Operations Dashboard | Flight Movement Board |
 |---|---|
-| ![Operations Dashboard](docs/screenshots/02-dashboard.png) | ![AWB 600a](docs/screenshots/07-awb-iata600a.png) |
-| **Flights & Load Control** | **Live Tracking** |
-| ![Flights & Load Control](docs/screenshots/04-flights.png) | ![Live Tracking](docs/screenshots/05-live-tracking.png) |
+| ![Operations Dashboard](docs/screenshots/02-dashboard.png) | ![Flight Movement](docs/screenshots/08-flight-movement.webp) |
+| **AWB · IATA Resolution 600a** | **Flights & Load Control** |
+| ![AWB 600a](docs/screenshots/07-awb-iata600a.png) | ![Flights & Load Control](docs/screenshots/04-flights.png) |
+| **Live Tracking** | **Reports** |
+| ![Live Tracking](docs/screenshots/05-live-tracking.png) | ![Reports](docs/screenshots/06-reports.png) |
 
 <details>
-<summary><strong>More screenshots</strong> — sign-in, AWB register, reports</summary>
+<summary><strong>More screenshots</strong> — sign-in & AWB register</summary>
 
 | Sign-in | AWB Register |
 |---|---|
 | ![Sign-in](docs/screenshots/01-login.png) | ![AWB Register](docs/screenshots/03-full-awb.png) |
-
-**Reports** — 26 reports · PDF / XLSX / CSV / TXT export:
-
-![Reports](docs/screenshots/06-reports.png)
 
 </details>
 
@@ -38,10 +36,10 @@ End-to-end cargo operations: agent bookings → e-AWB issuance → warehouse & U
 | 1 | **Booking & Reservation** | Agent ad-hoc + template bookings, airline staff booking on behalf, live quotes, capacity & embargo checks, allotments, confirmation emails |
 | 2 | **AWB & Documentation** | 11-digit AWB with IATA check digit (serial mod 7), **full IATA Resolution 600a element set (boxes 1A–30: parties, accounts, agent IATA code, routing 11A–11F, currency, charges code, WT/VAL, other charges 15–18, declared values NVD/NVV, OCI, execution/signatures)**, AWB stock control, e-AWB (FWB) emission, CCA (correction advice), House AWB / FHL consolidation, **IATA 600a tab + print** |
 | 3 | **Terminal Ops (Export)** | FOH → RCS acceptance flow, ULD build-up with compatibility & gross-weight limits, load planning, DGR acceptance validation |
-| 4 | **Flight & Load Control** | SSIM ingestion (SSM/ASM), flight materialization, cargo manifest, **NOTOC generator** for DGR, weight & balance summary |
+| 4 | **Flight & Load Control** | SSIM ingestion (SSM/ASM + airline-local "LOCAL FOR CARGO" variant), flight materialization, cargo manifest, **NOTOC generator** for DGR, weight & balance summary |
 | 5 | **Import & Delivery** | Arrival flow (ARR/RCF/NFD), delivery orders (partial release supported), discrepancy handling (MISSING/FOUND/DAMAGE/OVER/SHORT/OFFLOAD), claims |
 | 6 | **Pricing & Revenue** | **Rating engine: M (minimum), N (normal), Q weight breaks (+45…+1000) with rating-up logic**, contract rates per agent, valuation charge (0.50/100 USD), CASS-style charge fields |
-| 7 | **Admin & Master Data** | Participants (agents/GHA/interline) with CASS flags & credit limits, users with **RBAC**, embargo management, email templates |
+| 7 | **Admin & Master Data** | Participants (agents/GHA/interline), **airlines**, airports, users with **RBAC**, embargo management, email templates |
 | 8 | **Messaging & Integration** | C-IMP message switchboard (FSU/FWB/FHL/FFR/FMA), SSIM inbound processing, message log, email outbox (SMTP hook ready) |
 
 ## 🌗 Themes & time display (operator choice)
@@ -54,15 +52,15 @@ End-to-end cargo operations: agent bookings → e-AWB issuance → warehouse & U
   - `UTC` — Zulu, the C-IMP/SSIM wire convention.
 - The Flight Movement board re-renders its date/hour grid in the active mode; leg details show STD at origin and STA at destination in LOCAL mode.
 
-## ✈️ Demo network · 500 aircraft & PIA reference docs
+## ✈️ Demo network · 500 aircraft & SSIM reference docs
 
 ```bash
 bun run db:seed:fleet    # expand the demo dataset (see below) — safe to re-run
 ```
 
-Generates the full-scale demo dataset in ~20 s: **32 airports** (PK domestic + GCC + Asia + Europe + Africa, each with its IANA timezone), **21 aircraft types** (A319 → A380, 737 → 747-8F — belly, freighters, one combi), **500 aircraft** (`AircraftProfile` tails AP-B**), **168 schedule directions → 76,000+ materialised flights covering 01-Jan-2026 → 31-Dec-2027**, and **650 AWBs — exactly 50 per month × 13 months** covering every state: booked (BKD), full AWB flow, house AWBs (FHL), FOH, pre-manifest (RCS), manifest (MAN), departed (DEP), arrived (ARR/RCF/NFD), delivered with warehouse charges + DO + POD, full & partial offloads (part re-manifested on the next departure), discrepancy cases (SHORT/DAMAGE/OVER/MISMATCH) and transit cargo on 2-leg routings — visible on the **Flight Movement board → Connections** block (next flight out of the landing station, layover hours).
+Generates the full-scale demo dataset in ~20 s: **32 airports** (domestic + GCC + Asia + Europe + Africa, each with its IANA timezone), **21 aircraft types** (A319 → A380, 737 → 747-8F — belly, freighters, one combi), **500 aircraft** (`AircraftProfile` tails AP-C**), **168 schedule directions → 76,000+ materialised flights covering 01-Jan-2026 → 31-Dec-2027**, and **650 AWBs — exactly 50 per month × 13 months** covering every state: booked (BKD), full AWB flow, house AWBs (FHL), FOH, pre-manifest (RCS), manifest (MAN), departed (DEP), arrived (ARR/RCF/NFD), delivered with warehouse charges + DO + POD, full & partial offloads (part re-manifested on the next departure), discrepancy cases (SHORT/DAMAGE/OVER/MISMATCH) and transit cargo on 2-leg routings — visible on the **Flight Movement board → Connections** block (next flight out of the landing station, layover hours).
 
-PIA-style reference material lives in [`docs/pia/`](docs/pia/README.md): an importable **SSIM "LOCAL FOR CARGO" sample** (rotation/leg records, validated against the parser), a simplified **SSM sample**, the fleet payload plate and ICHM-mapped handling notes.
+Importable SSIM reference material lives in [`docs/ssim-samples/`](docs/ssim-samples/README.md): an **SSIM "LOCAL FOR CARGO" sample** (rotation/leg records, validated against the parser), a simplified **SSM sample**, the fleet payload plate and ICHM-mapped handling notes — illustrative demo data, built from public IATA formats (SSIM Appendix A/C, C-IMP, AHM), not from any operator timetable.
 
 ## 🧠 Core engines (framework-agnostic, fully unit-tested)
 
@@ -73,7 +71,7 @@ src/lib/cargo/
 ├── awb-600a.ts        IATA Resolution 600a element catalog, validate600a(), FWB 600a builder, house manifest
 ├── print-docs.ts      Print-ready HTML for 13 documents (AWB 600a form, manifest, NOTOC, CCA, DO, labels, stock, invoice, CASS, ICH, filing receipt, reports)
 ├── state-machine.ts   Shipment lifecycle: BKD → FOH → RCS → MAN → DEP → ARR → RCF → NFD → DLV (+ OFLD recovery)
-├── ssim-parser.ts     SSM/ASM (Type 2) parser + schedule expansion by day-of-operation into concrete flights
+├── ssim-parser.ts     SSM/ASM (Type 2) parser + airline-local LOCAL FOR CARGO variant + schedule expansion into concrete flights
 ├── notoc.ts           NOTOC (Notification to Captain) generator + DGR validation + class segregation matrix
 ├── cimp.ts            C-IMP builders: FSU, FWB, FHL, FFR, FMA + inbound type detection
 ├── manifest.ts        Cargo manifest builder (AWB rows, ULD positions, totals)
@@ -97,12 +95,12 @@ src/lib/cargo/
 
 Every print is recorded in `PrintLog` + `AuditLog` (who, what, which station). Engine: hidden iframe + `window.print()` — no extra routes, no server round-trips for the render.
 
-Run the test suites (**344 tests**):
+Run the test suites (**650+ tests**):
 
 ```bash
-bash tests/run.sh unit          # 193 tests — all engines (rating, AWB, state machine, SSIM, NOTOC, C-IMP, RBAC)
-bash tests/run.sh integration   # 67 tests — real API routes against an isolated test DB
-bash tests/run.sh security      # 84 pentest regression tests (see docs/PENTEST-REPORT.md)
+bash tests/run.sh unit          # all engines (rating, AWB, state machine, SSIM, NOTOC, C-IMP, RBAC)
+bash tests/run.sh integration   # real API routes against an isolated test DB
+bash tests/run.sh security      # pentest regression tests (see docs/PENTEST-REPORT.md)
 bash tests/run.sh all           # everything
 ```
 
@@ -181,7 +179,7 @@ the instant a write passes through → a `skycargo-sync` BroadcastChannel notifi
 Ephemeral endpoints (presence / locks / history / prefs) are excluded to avoid refresh storms.
 
 ### Connecting a real airline's schedule
-Paste the scheduling department's **SSIM (SSM/ASM)** message into *Flights → Import SSIM* (or `POST /api/flights/import-ssim`). Schedules are created/updated and concrete flights are materialized for the next 14 days; `ASM CNL` cancels them.
+Paste the scheduling department's **SSIM (SSM/ASM)** message into *Flights → Import SSIM* (or `POST /api/flights/import-ssim`). Schedules are created/updated and concrete flights are materialized over the file's full validity span; `ASM CNL` cancels them.
 
 Sample SSM accepted:
 
@@ -217,6 +215,8 @@ GET/POST/PATCH /api/messages                   C-IMP switchboard (inbound routin
 GET/POST/PATCH /api/discrepancies              ops exceptions
 GET/POST /api/delivery-orders (+/{id}/release) delivery & DLV
 GET/POST /api/participants | /api/users        admin + RBAC
+GET/POST/PATCH /api/airlines                   airline master (designator + AWB prefix)
+GET/POST/PATCH /api/airports                   airport master (IATA + IANA timezone)
 GET/POST /api/embargoes | /api/allotments      capacity control
 GET  /api/health                               liveness probe (SELECT 1 round-trip, 503 on DB failure)
 GET  /api/dashboard                            KPIs (tonnage, revenue, load factor, status mix)
@@ -224,9 +224,9 @@ GET  /api/dashboard                            KPIs (tonnage, revenue, load fact
 
 ## 🗃 Database
 
-54 entities — full textual ERD: **[`docs/ERD.md`](docs/ERD.md)**
+55 entities — full textual ERD: **[`docs/ERD.md`](docs/ERD.md)**
 
-Key entities: `Participant`, `User`, `Schedule`, `Flight`, `Booking`, `Awb` (+ `AwbStock`, `HouseAwb`), `Uld` (+ `UldAssignment`), `Rate` (+ `ContractRate`), `ShipmentEvent`, `MessageLog`, `Discrepancy`, `DeliveryOrder`, `Claim`, `Notoc`, `Manifest`, `Embargo`, `Allotment`, `NotificationTemplate`, `EmailNotification`.
+Key entities: `Participant`, `Airline`, `User`, `Schedule`, `Flight`, `Booking`, `Awb` (+ `AwbStock`, `HouseAwb`), `Uld` (+ `UldAssignment`), `Rate` (+ `ContractRate`), `ShipmentEvent`, `MessageLog`, `Discrepancy`, `DeliveryOrder`, `Claim`, `Notoc`, `Manifest`, `Embargo`, `Allotment`, `NotificationTemplate`, `EmailNotification`.
 
 Dev sandbox ships SQLite (`prisma/schema.prisma`, provider `sqlite`). **For production switch one line** to PostgreSQL and run `prisma migrate deploy`:
 
@@ -313,7 +313,7 @@ re-checks the same permission server-side (defense in depth).
 
 ### Duty codes (Cargospot-style fine-grained rights)
 
-On top of the role matrix, a full **duty-code layer** mirrors Champ Cargospot's user-rights model (844-code catalog imported from a real Cargospot deployment):
+On top of the role matrix, a full **duty-code layer** mirrors Champ Cargospot's user-rights model (800+-code catalog imported from a real Cargospot deployment):
 
 - Prefix semantics: `_FULL_AWB` screen duty · `.BOOKING` group duty (expands to members) · `*CLIENT_` deployment-specific · trailing-`_` codes grantable only with SUPER_ authority
 - Permit levels 0–9 per assignment; a `DUTY_CODE_CTRL` holder of permit N grants N and below (Admin-Guide ladder)
