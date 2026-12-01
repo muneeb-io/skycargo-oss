@@ -21,6 +21,7 @@ import { Plane, RefreshCw, Upload, ClipboardList, ShieldAlert, Forklift, Downloa
 import { TagBadge, DgrBadge } from './shared'
 import { FlightPrintMenu } from './PrintDocs'
 import { fmtDate, api, loadUser, type DemoUser } from './client-api'
+import { useTimeDisplay } from './time-mode'
 import { FIELD_RULES } from './field-help'
 
 interface FlightRow {
@@ -96,6 +97,9 @@ function authHeaders(): Record<string, string> {
 
 export function Flights({ user, refreshToken, onChanged }: { user: DemoUser; refreshToken: number; onChanged: () => void }) {
   const { toast } = useToast()
+  // global time display (user spec: base station / local station / UTC) ·
+  // the origin/destination split means each leg renders its own side's time
+  const fmtT = useTimeDisplay(user.station)
   const [flights, setFlights] = useState<FlightRow[]>([])
   const [ssimOpen, setSsimOpen] = useState(false)
   const [ssimText, setSsimText] = useState(SAMPLE_SSIM)
@@ -428,7 +432,7 @@ export function Flights({ user, refreshToken, onChanged }: { user: DemoUser; ref
     if (!flight) return ''
     const head = [
       `PRE-MANIFEST · ${flight.flightNo} ${flight.origin}-${flight.destination}`,
-      `STD ${fmtDate(flight.std)} · ${flight.aircraftTypeCode} · status ${flight.status}`,
+      `STD ${fmtT.fmt(flight.std, flight.origin, 'dt')} · ${flight.aircraftTypeCode} · status ${flight.status}`,
       `Built up: ${uniqueUlds} ULDs · ${totalPcs} pcs · ${Math.round(totalKg).toLocaleString()} kg`,
       ''.padEnd(72, '-'),
     ]
@@ -468,7 +472,7 @@ export function Flights({ user, refreshToken, onChanged }: { user: DemoUser; ref
               <p className="truncate font-mono text-lg font-bold leading-tight">
                 {flight.flightNo} <span className="text-muted-foreground">{flight.origin} → {flight.destination}</span>
               </p>
-              <p className="text-xs text-muted-foreground">STD {fmtDate(flight.std)} · STA {fmtDate(flight.sta)} · {flight.aircraftTypeCode} · payload {flight.maxPayloadKg.toLocaleString()} kg</p>
+              <p className="text-xs text-muted-foreground">STD {fmtT.fmt(flight.std, flight.origin, 'dt')} · STA {fmtT.fmt(flight.sta, flight.destination, 'dt')} · {fmtT.offsetTag(flight.std, flight.origin)} · {flight.aircraftTypeCode} · payload {flight.maxPayloadKg.toLocaleString()} kg</p>
             </div>
             <div className="ml-auto flex flex-wrap items-center gap-2">
               <TagBadge label={flight.status} />
@@ -982,7 +986,7 @@ export function Flights({ user, refreshToken, onChanged }: { user: DemoUser; ref
                       {f.flightNo} <span className="text-muted-foreground">{f.origin}-{f.destination}</span>
                       {f.dgrCount > 0 && <DgrBadge />}
                     </TableCell>
-                    <TableCell className="text-xs">{fmtDate(f.std)}<div className="text-[10px] text-muted-foreground">STA {fmtDate(f.sta)}</div></TableCell>
+                    <TableCell className="text-xs">{fmtT.fmt(f.std, f.origin, 'dt')}<div className="text-[10px] text-muted-foreground">STA {fmtT.fmt(f.sta, f.destination, 'dt')}</div></TableCell>
                     <TableCell className="font-mono text-xs">{f.aircraftTypeCode}</TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2">
