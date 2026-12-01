@@ -15,8 +15,7 @@ checked against the current IATA catalogue:
 
 Previously aligned (same workflow, earlier rounds): **AHM 744 delay codes** (current standard set
 reconciled against the operator's 2009 wall chart), **AHM 780 MVT engine** (parser + builders,
-12 manual examples unit-tested), **NOTOC AHM 593-596**, **SSIM Ed36 SSD format proven on the PIA
-W26 file**.
+12 manual examples unit-tested), **NOTOC AHM 593-596**, **SSIM Ed36 SSD format + the airline-local "LOCAL FOR CARGO" W26 variant**.
 
 ## 2. What was extracted and where it lives
 
@@ -50,7 +49,7 @@ was silently breaking 30 security/locking tests when `bun test` was invoked dire
   texts; currently only CNL is applied on ingest.
 - Chapter 6 slot-coordination vocabulary (SCR/SMA/SIR) as data tables + a station
   coordination note field on flights (no slot negotiation UI).
-- UTC offset handling already per-file (PIA_LOCAL carries offsets); add Appendix F table as
+- UTC offset handling already per-file (LOCAL_CARGO carries offsets); add Appendix F table as
   fallback for airports missing offsets.
 
 ### Phase 3 — ICHM full reconciliation (waiting for operator upload)

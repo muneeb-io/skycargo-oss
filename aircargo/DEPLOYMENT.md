@@ -231,7 +231,7 @@ SITA network via SMTP). Setup:
    ```bash
    curl -X POST https://acms.example.com/sita/routing \
         -H "Authorization: Bearer $ADMIN_TOKEN" -H 'Content-Type: application/json' \
-        -d '{"message_type":"FWB","carrier_code":"PA","station":"","destination_sita":"KHIPKPX","transport":"SMTP"}'
+        -d '{"message_type":"FWB","carrier_code":"SQX","station":"","destination_sita":"LHESQXX","transport":"SMTP"}'
    # har message type ke liye repeat karein (ya catch-all: carrier_code/station empty)
    ```
 4. Partners register karein (anti-spoofing allowlist — inbound sirf inhi
@@ -239,7 +239,7 @@ SITA network via SMTP). Setup:
    ```bash
    curl -X POST https://acms.example.com/sita/partners \
         -H "Authorization: Bearer $ADMIN_TOKEN" -H 'Content-Type: application/json' \
-        -d '{"name":"PIA Cargo Control","kind":"AIRLINE","carrier_code":"PK","sita_address":"KHIPKPX"}'
+        -d '{"name":"SQX Cargo Control","kind":"AIRLINE","carrier_code":"SQX","sita_address":"LHESQXX"}'
    ```
 
 ### 7.2 Option B — MQSeries over TCP/IP (once-and-only-once, enterprise)
@@ -280,7 +280,7 @@ Inbound ke liye SITA-side delivery ACMS API par push hoti hai:
 # SITA relay/MQ listener ko ye endpoint configure karein (server-to-server):
 POST https://acms.example.com/edi/inbound
 Authorization: Bearer <service-account-token>
-{"raw": "{FQSKHIACPALHEPKGH\nFSU/12'\n7/RCS/07412345675/LHE/0411260620/PA310'\n}"}
+{"raw": "{FQSKHIACPALHEPKGH\nFSU/12'\n7/RCS/07412345675/LHE/0411260620/SQX310'\n}"}
 ```
 
 Har inbound frame par automatically:
