@@ -1,0 +1,1 @@
+probe: contents-scope still writable at 10:40Z
