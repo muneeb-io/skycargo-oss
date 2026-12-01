@@ -45,6 +45,16 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* THEME BOOT · applies the persisted appearance (light/dark/system)
+            and accent theme BEFORE first paint — a dark-mode user never sees
+            a white flash. Mirrors ThemeToggle.tsx storage keys exactly. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem('skycargo-theme')||'system';var d=t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);var a=localStorage.getItem('skycargo-accent');if(a&&a!=='ink')document.documentElement.dataset.accent=a}catch(e){}`,
+          }}
+        />
+      </head>
       <body
         suppressHydrationWarning
         className={`${plexSans.variable} ${plexMono.variable} antialiased bg-background text-foreground`}
