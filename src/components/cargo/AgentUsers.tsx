@@ -310,7 +310,7 @@ export function AgentUsers({ user, refreshToken }: { user: DemoUser; refreshToke
           AGENT FORM · simplified office-bound screen
       ----------------------------------------------- */}
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-h-[88vh] max-w-2xl overflow-y-auto scroll-thin">
+        <DialogContent className="max-h-[88vh] w-[calc(100vw-2rem)] sm:max-w-3xl overflow-y-auto scroll-thin">
           <DialogHeader>
             <DialogTitle>{editId ? `Edit agent account · ${username}` : 'New agent user · portal login'}</DialogTitle>
             <p className="text-xs text-muted-foreground">
@@ -336,7 +336,7 @@ export function AgentUsers({ user, refreshToken }: { user: DemoUser; refreshToke
                 <div className="space-y-1.5">
                   <Label>Agent office *</Label>
                   <Select value={form.participantId || 'none'} onValueChange={(v) => setForm({ ...form, participantId: v === 'none' ? '' : v })} disabled={Boolean(editId)}>
-                    <SelectTrigger><SelectValue placeholder="Pick office…" /></SelectTrigger>
+                    <SelectTrigger className="w-full min-w-0 [&>span]:truncate [&>span]:block [&>span]:overflow-hidden"><SelectValue placeholder="Pick office…" /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="none" disabled>Pick office…</SelectItem>
                       {agentOffices.map((p) => <SelectItem key={p.id} value={p.id}>{p.code} · {p.name}</SelectItem>)}
@@ -345,8 +345,8 @@ export function AgentUsers({ user, refreshToken }: { user: DemoUser; refreshToke
                   <p className="text-[10px] text-muted-foreground">{editId ? 'Office link is fixed · re-registration scope' : 'Only AGENT-type participants (Admin → Participants)'}</p>
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Until date <span className="text-[10px] text-muted-foreground">(portal access window)</span></Label>
-                  <Input type="date" value={form.untilDate} onChange={(e) => setForm({ ...form, untilDate: e.target.value })} className="text-xs" />
+                  <Label className="whitespace-nowrap"><span>Until date</span> <span className="whitespace-nowrap text-[10px] font-normal text-muted-foreground">· portal access window</span></Label>
+                  <Input type="date" value={form.untilDate} onChange={(e) => setForm({ ...form, untilDate: e.target.value })} className="w-full text-xs" />
                 </div>
                 <HelpField label="Last name" rule={() => ({ ok: form.lastName.trim().length > 0 })} required value={form.lastName} onChange={(v) => setForm({ ...form, lastName: v })} placeholder="Sheikh" />
                 <HelpField label="First name" rule={() => ({ ok: form.firstName.trim().length > 0 })} required value={form.firstName} onChange={(v) => setForm({ ...form, firstName: v })} placeholder="Imran" />
