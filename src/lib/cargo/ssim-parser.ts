@@ -19,7 +19,7 @@
 //    last 6 columns). Every type-3 record is ONE LEG OF ONE AIRCRAFT
 //    ROTATION (rot01..rot49) carrying its own validity period:
 //
-//   3 PK  1490101J06NOV2606NOV26    5   MUX21152115+0500  DMM23152315+0300  320
+//   3 SQX 1490101J06NOV2606NOV26    5   MUX21152115+0500  DMM23152315+0300  320
 //     | |   | |||  |      |         |   |   |    |         |   |    |
 //     | |   | |||  |      |         |   |   |    |         |   |    +-- aircraft [72:75]
 //     | |   | |||  |      |         |   |   |    |         |   +-- arr UTC offset [65:70]
@@ -39,12 +39,12 @@
 //
 //    Legs with dep==arr station are "aircraft availability blocks"
 //    (e.g. KHI->KHI grounded windows) · counted but NOT materialized
-//    as bookable flights (see download/SSIM_PIA_Local_Format_Spec.md).
+//    as bookable flights (see docs/ssim-samples/README.md).
 //
 // Days of operation: digits 1-7 (1 = Monday ... 7 = Sunday).
 // ============================================================
 
-export type SsimFormat = 'SSM' | 'PIA_LOCAL'
+export type SsimFormat = 'SSM' | 'LOCAL_CARGO'
 
 export interface ParsedSchedule {
   flightNo: string
@@ -56,9 +56,9 @@ export interface ParsedSchedule {
   staTime: string // HHMM
   validFrom: Date
   validTo: Date
-  serviceType: string // F (freighter) | P (passenger) | PIA flag J/Y/C/G
+  serviceType: string // F (freighter) | P (passenger) | local-cargo flag J/Y/C/G
   remarks: string
-  /** PIA-local extras */
+  /** LOCAL_CARGO extras */
   rotation?: string
   legNo?: string
   depUtcOffset?: string
@@ -88,9 +88,9 @@ export interface SsimParseResult {
   advisories: ParsedAdvisory[]
   errors: string[]
   raw: string
-  /** PIA-local: header-2 season block */
+  /** LOCAL_CARGO: header-2 season block */
   season?: SsimSeason
-  /** PIA-local: same-station availability windows skipped (not bookable) */
+  /** LOCAL_CARGO: same-station availability windows skipped (not bookable) */
   availabilityBlocks: number
   /** exact duplicate records collapsed during parse */
   duplicates: number
@@ -125,18 +125,18 @@ function parseTime(token: string): string | null {
   return token
 }
 
-/** Auto-detect the SSIM flavour. PIA-local lines are 200 chars fixed-width.
+/** Auto-detect the SSIM flavour. LOCAL_CARGO lines are 200 chars fixed-width.
  * NOTE: only '\r' is stripped · trailing space padding is significant
  * for the fixed-width measurement (some files carry no trailing seq no.). */
 export function detectSsimFormat(raw: string): SsimFormat {
   const lines = raw.split(/\r?\n/).map((l) => l.replace(/\r$/, ''))
   const wide = lines.filter((l) => l.length >= 150 && /^[0-9]/.test(l)).length
-  return wide > 0 ? 'PIA_LOCAL' : 'SSM'
+  return wide > 0 ? 'LOCAL_CARGO' : 'SSM'
 }
 
 export function parseSsim(raw: string): SsimParseResult {
   const format = detectSsimFormat(raw)
-  if (format === 'PIA_LOCAL') return parsePiaLocalSsim(raw)
+  if (format === 'LOCAL_CARGO') return parseLocalCargoSsim(raw)
   return parseSsmMessage(raw)
 }
 
@@ -346,18 +346,18 @@ export function expandScheduleToFlights(
 
 // ============================================================
 // Airline-local "LOCAL FOR CARGO" SSIM parser (200-char fixed-width variant;
-// stored format token: PIA_LOCAL · kept for data compatibility)
+// stored format token: LOCAL_CARGO)
 // Field positions reverse-engineered from a real airline W26 file
-// and documented in download/SSIM_PIA_Local_Format_Spec.md.
+// and documented in docs/ssim-samples/README.md.
 // ============================================================
 
-const PIA_MONTHS = MONTHS // same DDMMMYY tokens
+const LOCAL_MONTHS = MONTHS // same DDMMMYY tokens
 
 /** DDMMMYY -> Date (UTC midnight). */
-function piaDate(token: string): Date | null {
+function localCargoDate(token: string): Date | null {
   const m = token.match(/^(\d{2})([A-Z]{3})(\d{2})$/i)
   if (!m) return null
-  const mon = PIA_MONTHS[m[2].toUpperCase()]
+  const mon = LOCAL_MONTHS[m[2].toUpperCase()]
   if (mon === undefined) return null
   const day = Number(m[1])
   if (day < 1 || day > 31) return null
@@ -365,8 +365,8 @@ function piaDate(token: string): Date | null {
   return Number.isNaN(d.getTime()) ? null : d
 }
 
-/** PIA times use the 00-23 clock in the W26 file; accept 00-47 per SSIM. */
-function piaTime(token: string): string | null {
+/** LOCAL_CARGO times use the 00-23 clock in the W26 file; accept 00-47 per SSIM. */
+function localCargoTime(token: string): string | null {
   if (!/^\d{4}$/.test(token)) return null
   const h = Number(token.slice(0, 2))
   const min = Number(token.slice(2))
@@ -376,8 +376,8 @@ function piaTime(token: string): string | null {
 
 const isZeroFillLine = (l: string) => l.includes('0') && /^0*$/.test(l.replace(/ /g, ''))
 
-export function parsePiaLocalSsim(raw: string): SsimParseResult {
-  const result: SsimParseResult = { format: 'PIA_LOCAL', schedules: [], advisories: [], errors: [], raw, availabilityBlocks: 0, duplicates: 0 }
+export function parseLocalCargoSsim(raw: string): SsimParseResult {
+  const result: SsimParseResult = { format: 'LOCAL_CARGO', schedules: [], advisories: [], errors: [], raw, availabilityBlocks: 0, duplicates: 0 }
   const lines = raw.split(/\r?\n/).map((l) => l.replace(/\r$/, ''))
   while (lines.length > 0 && lines[lines.length - 1].trim() === '') lines.pop()
 
@@ -394,13 +394,13 @@ export function parsePiaLocalSsim(raw: string): SsimParseResult {
     const t = line[0]
     if (t === '1') continue // file header "1AIRLINE STANDARD SCHEDULE DATA SET"
     if (t === '2') {
-      // 2LPK      W26 06NOV2627MAR2702NOV26SSIM
+      // 2LSQX     W26 06NOV2627MAR2702NOV26SSIM
       const h2 = line
       season = {
         code: h2.slice(10, 13).trim() || null,
-        from: piaDate(h2.slice(14, 21)),
-        to: piaDate(h2.slice(21, 28)),
-        fileDate: piaDate(h2.slice(28, 35)),
+        from: localCargoDate(h2.slice(14, 21)),
+        to: localCargoDate(h2.slice(21, 28)),
+        fileDate: localCargoDate(h2.slice(28, 35)),
       }
       continue
     }
@@ -417,14 +417,14 @@ export function parsePiaLocalSsim(raw: string): SsimParseResult {
     const rotation = g(9, 11)
     const legNo = g(11, 13)
     const svc = g(13, 14)
-    const periodFrom = piaDate(g(14, 21))
-    const periodTo = piaDate(g(21, 28))
+    const periodFrom = localCargoDate(g(14, 21))
+    const periodTo = localCargoDate(g(21, 28))
     const daysRaw = g(28, 35)
     const dep = g(36, 39)
-    const std = piaTime(g(39, 43))
+    const std = localCargoTime(g(39, 43))
     const offD = g(47, 52)
     const arr = g(54, 57)
-    const sta = piaTime(g(57, 61))
+    const sta = localCargoTime(g(57, 61))
     const offA = g(65, 70)
     const ac = g(72, 75)
     const lineNo = li + 1
@@ -464,7 +464,7 @@ export function parsePiaLocalSsim(raw: string): SsimParseResult {
       validFrom: periodFrom ?? season.from ?? new Date(),
       validTo: periodTo ?? season.to ?? new Date(),
       serviceType: svc || 'J',
-      remarks: `PIA-local rot${rotation} leg${legNo}${offD || offA ? ` UTC ${offD}/${offA}` : ''}`,
+      remarks: `LOCAL_CARGO rot${rotation} leg${legNo}${offD || offA ? ` UTC ${offD}/${offA}` : ''}`,
       rotation,
       legNo,
       depUtcOffset: /^\d{4}$/.test(offD.slice(1)) ? offD : undefined,
@@ -498,7 +498,7 @@ export function parsePiaLocalSsim(raw: string): SsimParseResult {
     aircraftTypes: [...aircraft].sort(),
   }
   if (result.schedules.length === 0 && result.errors.length === 0) {
-    result.errors.push('No type-3 leg records found in PIA-local file')
+    result.errors.push('No type-3 leg records found in LOCAL_CARGO file')
   }
   return result
 }
