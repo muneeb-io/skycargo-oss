@@ -8,6 +8,29 @@ End-to-end cargo operations: agent bookings → e-AWB issuance → warehouse & U
 
 ---
 
+## 📸 Screenshots
+
+| Operations Dashboard | AWB · IATA Resolution 600a |
+|---|---|
+| ![Operations Dashboard](docs/screenshots/02-dashboard.png) | ![AWB 600a](docs/screenshots/07-awb-iata600a.png) |
+| **Flights & Load Control** | **Live Tracking** |
+| ![Flights & Load Control](docs/screenshots/04-flights.png) | ![Live Tracking](docs/screenshots/05-live-tracking.png) |
+
+<details>
+<summary><strong>More screenshots</strong> — sign-in, AWB register, reports</summary>
+
+| Sign-in | AWB Register |
+|---|---|
+| ![Sign-in](docs/screenshots/01-login.png) | ![AWB Register](docs/screenshots/03-full-awb.png) |
+
+**Reports** — 26 reports · PDF / XLSX / CSV / TXT export:
+
+![Reports](docs/screenshots/06-reports.png)
+
+</details>
+
+---
+
 ## ✨ Modules (end-to-end workflow)
 
 | # | Module | Highlights |
@@ -20,6 +43,26 @@ End-to-end cargo operations: agent bookings → e-AWB issuance → warehouse & U
 | 6 | **Pricing & Revenue** | **Rating engine: M (minimum), N (normal), Q weight breaks (+45…+1000) with rating-up logic**, contract rates per agent, valuation charge (0.50/100 USD), CASS-style charge fields |
 | 7 | **Admin & Master Data** | Participants (agents/GHA/interline) with CASS flags & credit limits, users with **RBAC**, embargo management, email templates |
 | 8 | **Messaging & Integration** | C-IMP message switchboard (FSU/FWB/FHL/FFR/FMA), SSIM inbound processing, message log, email outbox (SMTP hook ready) |
+
+## 🌗 Themes & time display (operator choice)
+
+- **Light / Dark / Match-system** appearance toggle in the header (persisted per browser, boot script prevents white-flash on reload).
+- **5 accent themes** — Ink Navy (default), Cargo Emerald, Royal Blue, Kashmiri Wine, Night Violet — swap the brand surfaces without touching layout.
+- **3 time-display modes** for every timestamp in the system:
+  - `BASE` — the sign-in station's local time everywhere,
+  - `LOCAL` — each event in its own station's time (origin at origin, destination at destination, IANA-zone + DST correct),
+  - `UTC` — Zulu, the C-IMP/SSIM wire convention.
+- The Flight Movement board re-renders its date/hour grid in the active mode; leg details show STD at origin and STA at destination in LOCAL mode.
+
+## ✈️ Demo network · 500 aircraft & PIA reference docs
+
+```bash
+bun run db:seed:fleet    # expand the demo dataset (see below) — safe to re-run
+```
+
+Generates the full-scale demo dataset in ~20 s: **32 airports** (PK domestic + GCC + Asia + Europe + Africa, each with its IANA timezone), **21 aircraft types** (A319 → A380, 737 → 747-8F — belly, freighters, one combi), **500 aircraft** (`AircraftProfile` tails AP-B**), **168 schedule directions → 76,000+ materialised flights covering 01-Jan-2026 → 31-Dec-2027**, and **650 AWBs — exactly 50 per month × 13 months** covering every state: booked (BKD), full AWB flow, house AWBs (FHL), FOH, pre-manifest (RCS), manifest (MAN), departed (DEP), arrived (ARR/RCF/NFD), delivered with warehouse charges + DO + POD, full & partial offloads (part re-manifested on the next departure), discrepancy cases (SHORT/DAMAGE/OVER/MISMATCH) and transit cargo on 2-leg routings — visible on the **Flight Movement board → Connections** block (next flight out of the landing station, layover hours).
+
+PIA-style reference material lives in [`docs/pia/`](docs/pia/README.md): an importable **SSIM "LOCAL FOR CARGO" sample** (rotation/leg records, validated against the parser), a simplified **SSM sample**, the fleet payload plate and ICHM-mapped handling notes.
 
 ## 🧠 Core engines (framework-agnostic, fully unit-tested)
 
@@ -88,6 +131,9 @@ bun run db:push
 
 # 4. realistic demo dataset (airports, fleet, agents, tariff, flights, AWBs, ULDs, messages)
 bun run db:seed
+# 4b. (optional) the 500-aircraft network: 76k flights to Dec-2027, 650 AWBs,
+#     house AWBs, offloads, discrepancies, transit connections
+bun run db:seed:fleet
 
 # 5. run
 bun run dev            # http://localhost:3000 — serves the PRODUCTION build

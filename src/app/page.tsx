@@ -13,6 +13,8 @@ import { ChangePasswordDialog } from '@/components/cargo/ChangePasswordDialog'
 import { CustomizeMenu } from '@/components/cargo/CustomizeMenu'
 import { PagePresenceBar } from '@/components/cargo/PagePresenceBar'
 import { InternetStatus } from '@/components/cargo/internet-status'
+import { ThemeToggle } from '@/components/cargo/ThemeToggle'
+import { TimeModeSelect } from '@/components/cargo/time-mode'
 import { usePagePrefs } from '@/components/cargo/usePagePrefs'
 import { initSyncBus, onDataInvalidated } from '@/components/cargo/sync-bus'
 import { CARRIER, MODULE_ACCESS, can } from '@/lib/cargo/constants'
@@ -670,6 +672,12 @@ export default function Home() {
             {/* user spec: top-right connectivity light · green = good,
                 amber = slow, red = no internet (tooltip has the detail) */}
             <InternetStatus />
+            {/* user spec: 3 time-display modes — base station / local
+                station / UTC · one switch, every screen re-renders */}
+            <TimeModeSelect />
+            {/* user spec: user khud apni theme change kar sake · light /
+                dark / system + accent themes, persisted per browser */}
+            <ThemeToggle />
             {/* signed-in identity (real session · token-signed) + self-service
                 password rotation + sign-out. Role decides the visible areas —
                 server-side RBAC re-checks every API call. */}

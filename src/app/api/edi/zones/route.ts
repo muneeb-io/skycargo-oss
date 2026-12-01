@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { db } from '@/lib/db'
-import { handler, ok, authorize, AppError } from '@/lib/api'
+import { handler, ok, authorize, authorizeRead, AppError } from '@/lib/api'
 import { auditLog } from '@/lib/audit'
 
 /**
@@ -21,6 +21,16 @@ const patchSchema = z.object({
   name: z.string().trim().min(2).max(60).optional(),
   notes: z.string().trim().max(200).nullable().optional(),
 })
+
+/** GET · zone list for the Admin → Airports zone selector and EDI Routing.
+ *  Master data · same read gate as stations (shipment.track). */
+export async function GET(req: Request) {
+  return handler(async () => {
+    authorizeRead(req, 'shipment.track')
+    const zones = await db.zone.findMany({ select: { code: true, name: true }, orderBy: { code: 'asc' } })
+    return ok({ zones })
+  })
+}
 
 export async function POST(req: Request) {
   return handler(async () => {

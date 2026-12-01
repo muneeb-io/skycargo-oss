@@ -8,6 +8,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { AlertTriangle, Copy, Link2, MessageSquareText, Plane, RefreshCw, Send, Waypoints } from 'lucide-react'
 import { TagBadge } from './shared'
 import { api } from './client-api'
+import { useTimeDisplay } from './time-mode'
+import { hourInZone } from '@/lib/cargo/tz'
 import { decodeServiceType } from '@/lib/iata/ssim-reference'
 
 /** SSIM Appendix C service-type decode for the detail header chip. */
@@ -112,12 +114,17 @@ const WINDOWS = [
 const ZOOMS = [28, 48, 96]
 const LABEL_COL = 156 // px, sticky left column
 
-const fmtHM = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })
-const fmtDay = (iso: string) => new Date(iso).toLocaleDateString([], { weekday: 'short', day: '2-digit', month: 'short' }).toUpperCase()
-const fmtDT = (iso: string) => `${new Date(iso).toLocaleDateString([], { day: '2-digit', month: 'short' })} ${fmtHM(iso)}`
 const money = (n: number, ccy = 'USD') => `${ccy} ${n.toLocaleString([], { maximumFractionDigits: 0 })}`
 
 export function FlightMovementControl({ refreshToken }: { refreshToken: number }) {
+  // GLOBAL TIME DISPLAY (user spec: base station / local station / UTC).
+  // The board grid + day header render on the ACTIVE MODE's zone; every leg
+  // detail renders STD in the ORIGIN station time and STA in the DESTINATION
+  // station time when LOCAL mode is selected (LOCAL mode = "origin per
+  // origin, destination per destination"). UTC mode shows Zulu everywhere.
+  const tf = useTimeDisplay()
+  const utcAxis = tf.mode === 'UTC'
+  const fmtDTS = (iso: string | Date, station?: string | null) => tf.fmt(iso, station, 'dt')
   const [winIdx, setWinIdx] = useState(1) // 48H default
   const [zoomIdx, setZoomIdx] = useState(1) // 48 px/h default
   const [board, setBoard] = useState<Board | null>(null)
@@ -217,32 +224,40 @@ export function FlightMovementControl({ refreshToken }: { refreshToken: number }
   const gridWidth = Math.max(1, Math.round(((toMs - fromMs) / 36e5) * px))
   const nowX = Math.round(((tick - fromMs) / 36e5) * px)
 
-  // day boundary cells for the classic date header
+  // day boundary cells for the classic date header (grid zone follows the
+  // selected time display: UTC midnights in UTC mode, browser-local in BASE)
   const dayCells = useMemo(() => {
     if (!board) return []
     const cells: Array<{ label: string; x: number; w: number }> = []
     const d = new Date(fromMs)
-    d.setHours(0, 0, 0, 0)
+    if (utcAxis) d.setUTCHours(0, 0, 0, 0)
+    else d.setHours(0, 0, 0, 0)
     while (d.getTime() < toMs) {
       const end = Math.min(d.getTime() + 86_400_000, toMs)
       const x = Math.max(0, Math.round(((d.getTime() - fromMs) / 36e5) * px))
       const w = Math.round(((end - Math.max(d.getTime(), fromMs)) / 36e5) * px)
-      if (w > 0) cells.push({ label: fmtDay(d.toISOString()), x, w })
+      if (w > 0) cells.push({ label: tf.fmt(d, null, 'd').toUpperCase(), x, w })
+      if (utcAxis) d.setUTCHours(0, 0, 0, 0)
+      else d.setHours(0, 0, 0, 0)
       d.setTime(d.getTime() + 86_400_000)
-      d.setHours(0, 0, 0, 0)
+      if (utcAxis) d.setUTCHours(0, 0, 0, 0)
+      else d.setHours(0, 0, 0, 0)
     }
     return cells
-  }, [board, fromMs, toMs, px])
+  }, [board, fromMs, toMs, px, tf, utcAxis])
 
-  // hour ticks on the classic hour header (skip labels that do not fit)
+  // hour ticks on the classic hour header — labels follow the display mode
+  // (UTC hour in UTC mode, base-station hour otherwise; skip labels that do
+  // not fit at the current zoom)
   const hourTicks = useMemo(() => {
     if (!board) return []
     const step = px >= 48 ? 1 : px >= 28 ? 2 : 4
     const ticks: Array<{ label: string; x: number; major: boolean }> = []
     const d = new Date(fromMs)
-    d.setMinutes(0, 0, 0)
+    if (utcAxis) d.setUTCMinutes(0, 0, 0)
+    else d.setMinutes(0, 0, 0)
     while (d.getTime() <= toMs) {
-      const h = d.getHours()
+      const h = utcAxis ? d.getUTCHours() : hourInZone(d, tf.zoneOf(null))
       ticks.push({
         label: String(h).padStart(2, '0'),
         x: Math.round(((d.getTime() - fromMs) / 36e5) * px),
@@ -251,7 +266,7 @@ export function FlightMovementControl({ refreshToken }: { refreshToken: number }
       d.setTime(d.getTime() + step * 36e5)
     }
     return ticks
-  }, [board, fromMs, toMs, px])
+  }, [board, fromMs, toMs, px, tf, utcAxis])
 
   // auto-scroll the board so NOW sits near the left third (classic view opens on today)
   useEffect(() => {
@@ -305,7 +320,7 @@ export function FlightMovementControl({ refreshToken }: { refreshToken: number }
             <span>booked {summary.bookedKg.toLocaleString()} kg</span>
             <span>{money(summary.revenue)}</span>
             {summary.irregularLegs > 0 && <span className="font-semibold text-red-600">{summary.irregularLegs} irregular</span>}
-            {updatedAt && <span>upd {fmtHM(updatedAt.toISOString())}</span>}
+            {updatedAt && <span>upd {tf.fmt(updatedAt, null, 'hm')}</span>}
           </div>
         )}
       </div>
@@ -396,7 +411,7 @@ export function FlightMovementControl({ refreshToken }: { refreshToken: number }
                     return (
                       <button key={leg.id}
                         onClick={() => setSelected(leg.id === selected ? null : leg.id)}
-                        title={`${leg.flightNo} ${leg.origin}-${leg.destination} · STD ${fmtHM(leg.std)} STA ${fmtHM(leg.sta)} · ${leg.status}\nBooked ${leg.bookedKg.toLocaleString()} kg · ${leg.awbCount} AWB · ${leg.ulds} ULD · LF ${leg.loadPct}%\nRevenue ${money(leg.revenue)}${isIrregular ? `\nIrregularities: ${leg.irr}` : ''}`}
+                        title={`${leg.flightNo} ${leg.origin}-${leg.destination} · STD ${tf.fmt(leg.std, leg.origin, 'hm')} STA ${tf.fmt(leg.sta, leg.destination, 'hm')} · ${leg.status}\nBooked ${leg.bookedKg.toLocaleString()} kg · ${leg.awbCount} AWB · ${leg.ulds} ULD · LF ${leg.loadPct}%\nRevenue ${money(leg.revenue)}${isIrregular ? `\nIrregularities: ${leg.irr}` : ''}`}
                         className={`absolute flex flex-col justify-center overflow-hidden rounded-[3px] border px-1.5 text-left transition-shadow hover:shadow-md ${style} ${isIrregular ? 'ring-2 ring-red-500 ring-offset-0' : ''} ${selected === leg.id ? 'outline outline-2 outline-offset-1 outline-foreground' : ''}`}
                         style={{ left: x, width: w, top: 7, height: 30 }}>
                         <span className="truncate font-mono text-[10px] font-bold leading-tight">{leg.flightNo}{isIrregular ? ' ⚠' : ''}</span>
@@ -430,7 +445,7 @@ export function FlightMovementControl({ refreshToken }: { refreshToken: number }
                   <>
                     <span className="font-mono text-base">{detail.flight.flightNo}</span>
                     <span className="font-mono">{detail.flight.origin} → {detail.flight.destination}</span>
-                    <span className="text-muted-foreground">STD {fmtDT(detail.flight.std)} · STA {fmtDT(detail.flight.sta)}</span>
+                    <span className="text-muted-foreground">STD {fmtDTS(detail.flight.std, detail.flight.origin)} · STA {fmtDTS(detail.flight.sta, detail.flight.destination)}</span>
                     <TagBadge label={detail.flight.status} />
                     <span className="text-muted-foreground">· {detail.flight.aircraftTypeCode}</span>
                     {detail.flight.serviceType && (
@@ -532,7 +547,7 @@ export function FlightMovementControl({ refreshToken }: { refreshToken: number }
                             <TableCell className="font-mono text-xs font-semibold">
                               {c.nextFlight ? <span className="text-primary">{c.nextFlight} → {c.nextTo}</span> : <span className="text-red-600 font-semibold">NO FLIGHT IN 7D</span>}
                             </TableCell>
-                            <TableCell className="text-xs">{c.nextStd ? fmtDT(c.nextStd) : '—'}</TableCell>
+                            <TableCell className="text-xs">{c.nextStd ? fmtDTS(c.nextStd, detail.flight.destination) : '—'}</TableCell>
                             <TableCell className="text-right font-mono text-xs">{c.layoverH !== null ? `${c.layoverH} h` : '—'}</TableCell>
                           </TableRow>
                         ))}
@@ -561,7 +576,7 @@ export function FlightMovementControl({ refreshToken }: { refreshToken: number }
                           </div>
                           <div className="shrink-0 text-right text-[10px] text-muted-foreground">
                             <p className="font-mono">{ir.station}</p>
-                            <p>{fmtDT(ir.createdAt)}</p>
+                            <p>{fmtDTS(ir.createdAt, ir.station)}</p>
                           </div>
                         </li>
                       ))}
