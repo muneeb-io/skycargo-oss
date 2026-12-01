@@ -8,6 +8,29 @@ End-to-end cargo operations: agent bookings → e-AWB issuance → warehouse & U
 
 ---
 
+## 📸 Screenshots
+
+| Operations Dashboard | AWB · IATA Resolution 600a |
+|---|---|
+| ![Operations Dashboard](docs/screenshots/02-dashboard.png) | ![AWB 600a](docs/screenshots/07-awb-iata600a.png) |
+| **Flights & Load Control** | **Live Tracking** |
+| ![Flights & Load Control](docs/screenshots/04-flights.png) | ![Live Tracking](docs/screenshots/05-live-tracking.png) |
+
+<details>
+<summary><strong>More screenshots</strong> — sign-in, AWB register, reports</summary>
+
+| Sign-in | AWB Register |
+|---|---|
+| ![Sign-in](docs/screenshots/01-login.png) | ![AWB Register](docs/screenshots/03-full-awb.png) |
+
+**Reports** — 26 reports · PDF / XLSX / CSV / TXT export:
+
+![Reports](docs/screenshots/06-reports.png)
+
+</details>
+
+---
+
 ## ✨ Modules (end-to-end workflow)
 
 | # | Module | Highlights |
