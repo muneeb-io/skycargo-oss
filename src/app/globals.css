@@ -225,3 +225,79 @@ main [data-perf="row"] {
   transform-origin: center;
 }
 
+/* ---- ACCENT THEMES (user spec: "user apni theme khud change kr saky") ----
+ * The shell toggle (ThemeToggle.tsx) sets html[data-accent]; only the brand
+ * surfaces swap (--primary / --ring / --sidebar family / chart-1) — neutrals,
+ * borders and dark backgrounds stay untouched so every screen keeps its
+ * layout. `html[data-accent='ink']` is the default (no attribute needed);
+ * each block below must match the variable set of :root exactly to avoid
+ * an unstyled surface. Dark mode keeps its own light-accent variants:
+ * `html.dark[data-accent=...]` wins over the plain .dark block. */
+html[data-accent='emerald'] {
+  --primary: #065f46;
+  --ring: #065f46;
+  --sidebar: #054e3d;
+  --sidebar-primary: #10b981;
+  --sidebar-accent: #065f46;
+  --sidebar-border: #2a5c4d;
+  --sidebar-ring: #34d399;
+  --chart-1: #047857;
+}
+html[data-accent='blue'] {
+  --primary: #1d4ed8;
+  --ring: #1d4ed8;
+  --sidebar: #172b8a;
+  --sidebar-primary: #3b82f6;
+  --sidebar-accent: #1e3a8a;
+  --sidebar-border: #35509c;
+  --sidebar-ring: #60a5fa;
+  --chart-1: #1d4ed8;
+}
+html[data-accent='wine'] {
+  --primary: #9f1239;
+  --ring: #9f1239;
+  --sidebar: #6e0f2e;
+  --sidebar-primary: #f43f5e;
+  --sidebar-accent: #881337;
+  --sidebar-border: #8b2a45;
+  --sidebar-ring: #fb7185;
+  --chart-1: #9f1239;
+}
+html[data-accent='violet'] {
+  --primary: #6d28d9;
+  --ring: #6d28d9;
+  --sidebar: #3b2188;
+  --sidebar-primary: #8b5cf6;
+  --sidebar-accent: #4c2ea6;
+  --sidebar-border: #5c44a8;
+  --sidebar-ring: #a78bfa;
+  --chart-1: #6d28d9;
+}
+html.dark[data-accent='emerald'] {
+  --primary: #6ee7b7;
+  --primary-foreground: #022c22;
+  --ring: #34d399;
+  --sidebar-primary: #34d399;
+  --chart-1: #34d399;
+}
+html.dark[data-accent='blue'] {
+  --primary: #93c5fd;
+  --primary-foreground: #172554;
+  --ring: #60a5fa;
+  --sidebar-primary: #60a5fa;
+  --chart-1: #60a5fa;
+}
+html.dark[data-accent='wine'] {
+  --primary: #fda4af;
+  --primary-foreground: #4c0519;
+  --ring: #fb7185;
+  --sidebar-primary: #fb7185;
+  --chart-1: #fb7185;
+}
+html.dark[data-accent='violet'] {
+  --primary: #c4b5fd;
+  --primary-foreground: #2e1065;
+  --ring: #a78bfa;
+  --sidebar-primary: #a78bfa;
+  --chart-1: #a78bfa;
+}
