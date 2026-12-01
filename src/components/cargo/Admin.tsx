@@ -12,7 +12,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Switch } from '@/components/ui/switch'
 import { useToast } from '@/hooks/use-toast'
-import { Plus, RefreshCw, Users, Ban, Handshake, ShieldCheck, LockKeyhole, Eye, Globe2, UserPlus, Route, Pencil, KeyRound } from 'lucide-react'
+import { Plus, RefreshCw, Users, Ban, Handshake, ShieldCheck, LockKeyhole, Eye, Globe2, UserPlus, Route, Pencil, KeyRound, MapPin } from 'lucide-react'
 import { TagBadge } from './shared'
 import { fmtDate, api, type DemoUser } from './client-api'
 import { can, RBAC, PROTOCOL_MODES } from '@/lib/cargo/constants'
@@ -49,6 +49,10 @@ interface AutoSyncCfg {
 }
 interface Allotment { id: string; participant: { code: string; name: string }; flightNo: string; origin: string; destination: string; weightKg: number; usedWeightKg: number; validFrom: string; validTo: string }
 
+// Airport master (Admin → Airports · user spec: "new airports add krny ka option")
+interface AirportRow { iata: string; name: string; city: string; country: string; timezone: string; zoneCode: string | null; eCustoms: boolean }
+interface ZoneRow { code: string; name: string }
+
 export function Admin({ user, refreshToken, onChanged }: { user: DemoUser; refreshToken: number; onChanged: () => void }) {
   const { toast } = useToast()
   // SECURITY FIX (QA-R1): admin actions are permission-gated, not just hidden -
@@ -58,13 +62,22 @@ export function Admin({ user, refreshToken, onChanged }: { user: DemoUser; refre
   const mayManageEmbargoes = may('embargo.manage')
   const mayManageAllotments = may('allotment.create')
   const mayManageUsers = may('user.manage') // ADMIN-only · same gate as POST /api/users
+  const mayManageAirports = may('master.manage') // ADMIN-only · airport master data
   const [tab, setTab] = useState('participants')
   const [participants, setParticipants] = useState<Participant[]>([])
   const [users, setUsers] = useState<UserRow[]>([])
   const [embargoes, setEmbargoes] = useState<Embargo[]>([])
   const [allotments, setAllotments] = useState<Allotment[]>([])
+  const [airports, setAirports] = useState<AirportRow[]>([])
+  const [zones, setZones] = useState<ZoneRow[]>([])
   const [locks, setLocks] = useState<ActiveLockRow[]>([])
   const [busy, setBusy] = useState(false)
+
+  // airport add/edit dialog state (dual-mode like the participant dialog)
+  const [apOpen, setApOpen] = useState(false)
+  const [editingAp, setEditingAp] = useState<AirportRow | null>(null)
+  const emptyApForm = { iata: '', name: '', city: '', country: '', timezone: 'UTC', zoneCode: '', eCustoms: false }
+  const [apForm, setApForm] = useState(emptyApForm)
 
   // protocol setting (Admin → Protocol · backend outbound C-IMP vs ONE Record)
   const [protocolMode, setProtocolMode] = useState<string>('CIMP')
@@ -107,7 +120,7 @@ export function Admin({ user, refreshToken, onChanged }: { user: DemoUser; refre
 
   const load = useCallback(async () => {
     try {
-      const [p, u, e, a, l, s, sync] = await Promise.all([
+      const [p, u, e, a, l, s, sync, ap, zn] = await Promise.all([
         api<{ participants: Participant[] }>('/api/participants'),
         api<{ users: UserRow[] }>('/api/users'),
         api<{ embargoes: Embargo[] }>('/api/embargoes'),
@@ -116,11 +129,15 @@ export function Admin({ user, refreshToken, onChanged }: { user: DemoUser; refre
         api<{ settings: { protocol_mode: string; effect: Record<string, string> } }>('/api/settings')
           .catch(() => ({ settings: { protocol_mode: 'CIMP', effect: {} } })),
         api<{ autoSync: AutoSyncCfg }>('/api/onerecord/auto-sync').catch(() => null),
+        api<{ airports: AirportRow[] }>('/api/airports'),
+        api<{ zones: ZoneRow[] }>('/api/edi/zones').catch(() => ({ zones: [] as ZoneRow[] })),
       ])
       setParticipants(p.participants)
       setUsers(u.users)
       setEmbargoes(e.embargoes)
       setAllotments(a.allotments)
+      setAirports(ap.airports)
+      setZones(zn.zones)
       setLocks(l.locks)
       setProtocolMode(s.settings.protocol_mode)
       setProtocolEffect(s.settings.effect)
@@ -196,6 +213,52 @@ export function Admin({ user, refreshToken, onChanged }: { user: DemoUser; refre
       setPOpen(false)
       setEditingP(null)
       setPForm(emptyPForm)
+      load()
+      onChanged()
+    } catch (e) {
+      toast({ title: 'Failed', description: (e as Error).message, variant: 'destructive' })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  /** Open the AIRPORT dialog in EDIT mode, pre-filled from the row. */
+  const openEditAirport = (a: AirportRow) => {
+    setEditingAp(a)
+    setApForm({ iata: a.iata, name: a.name, city: a.city, country: a.country, timezone: a.timezone, zoneCode: a.zoneCode ?? '', eCustoms: a.eCustoms })
+    setApOpen(true)
+  }
+
+  /** Create OR update an airport (Admin → Airports).
+   *  POST /api/airports + PATCH both re-check master.manage server-side.
+   *  The IATA code is immutable after creation — flights / AWBs / manifests
+   *  reference it as a string everywhere. */
+  const saveAirport = async () => {
+    setBusy(true)
+    try {
+      const payload = {
+        iata: apForm.iata.toUpperCase().trim(),
+        name: apForm.name,
+        city: apForm.city,
+        country: apForm.country,
+        timezone: apForm.timezone,
+        zoneCode: apForm.zoneCode || null,
+        eCustoms: apForm.eCustoms,
+      }
+      if (editingAp) {
+        const { iata: _ignored, ...patchable } = payload
+        void _ignored
+        await api('/api/airports', { method: 'PATCH', body: { ...patchable, iata: editingAp.iata }, user })
+      } else {
+        await api('/api/airports', { method: 'POST', body: payload, user })
+      }
+      toast({
+        title: editingAp ? 'Airport updated' : 'Airport added',
+        description: `${payload.iata} · ${payload.city} (${payload.timezone}) · time display + booking selects refresh automatically`,
+      })
+      setApOpen(false)
+      setEditingAp(null)
+      setApForm(emptyApForm)
       load()
       onChanged()
     } catch (e) {
@@ -374,6 +437,7 @@ export function Admin({ user, refreshToken, onChanged }: { user: DemoUser; refre
       <div className="flex items-center justify-between">
         <TabsList>
           <TabsTrigger value="participants"><Users className="h-3.5 w-3.5 mr-1" /> Participants</TabsTrigger>
+          <TabsTrigger value="airports"><MapPin className="h-3.5 w-3.5 mr-1" /> Airports</TabsTrigger>
           <TabsTrigger value="users"><ShieldCheck className="h-3.5 w-3.5 mr-1" /> Users & RBAC</TabsTrigger>
           <TabsTrigger value="duties"><KeyRound className="h-3.5 w-3.5 mr-1" /> Duty Codes</TabsTrigger>
           <TabsTrigger value="protocol"><Globe2 className="h-3.5 w-3.5 mr-1" /> Protocol</TabsTrigger>
@@ -558,6 +622,108 @@ export function Admin({ user, refreshToken, onChanged }: { user: DemoUser; refre
                 </TableBody>
               </Table>
             </div>
+          </CardContent>
+        </Card>
+      </TabsContent>
+
+      {/* ---- AIRPORTS (user spec: "new airports add krny ka option bhi do") ----
+          IATA station master data: name, city, country, IANA timezone (drives
+          the BASE/LOCAL/UTC time display) and the EDI zone. Adding a station
+          makes it instantly bookable + selectable on every screen. */}
+      <TabsContent value="airports" className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="max-w-2xl text-xs leading-relaxed text-muted-foreground">
+            IATA station master · the timezone here drives the global time display
+            (base / local / UTC) and SSIM materialization. New airports become
+            immediately bookable and selectable on every screen.
+          </p>
+          {mayManageAirports ? (
+            <Dialog open={apOpen} onOpenChange={(o) => { setApOpen(o); if (!o) setEditingAp(null) }}>
+              <DialogTrigger asChild><Button><Plus className="h-4 w-4 mr-1" /> Add Airport</Button></DialogTrigger>
+              <DialogContent className="max-w-lg">
+                <DialogHeader><DialogTitle>{editingAp ? `Edit airport ${editingAp.iata}` : 'Add airport'}</DialogTitle></DialogHeader>
+                <div className="grid grid-cols-2 gap-3">
+                  <HelpField label="IATA code" rule={(v) => (/^[A-Za-z]{3}$/.test(v) ? { ok: true } : { ok: false, msg: 'exactly 3 letters' })} mono upper maxLength={3} value={apForm.iata} onChange={(v) => setApForm({ ...apForm, iata: v })} placeholder="MUL" hint={editingAp ? 'Immutable · history references it' : 'e.g. MUL / SKT / RUH'} />
+                  <div className="space-y-1.5"><Label>Name *</Label><Input value={apForm.name} onChange={(e) => setApForm({ ...apForm, name: e.target.value })} placeholder="Multan International" /></div>
+                  <div className="space-y-1.5"><Label>City *</Label><Input value={apForm.city} onChange={(e) => setApForm({ ...apForm, city: e.target.value })} placeholder="Multan" /></div>
+                  <div className="space-y-1.5"><Label>Country *</Label><Input value={apForm.country} onChange={(e) => setApForm({ ...apForm, country: e.target.value })} placeholder="Pakistan" /></div>
+                  <div className="space-y-1.5">
+                    <Label>Timezone</Label>
+                    <Select value={apForm.timezone} onValueChange={(v) => setApForm({ ...apForm, timezone: v })}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent className="max-h-64">
+                        <SelectItem value="UTC">UTC</SelectItem>
+                        {['Asia/Karachi', 'Asia/Dubai', 'Asia/Riyadh', 'Asia/Muscat', 'Asia/Kuwait', 'Asia/Bahrain', 'Asia/Qatar', 'Asia/Bangkok', 'Asia/Kuala_Lumpur', 'Asia/Singapore', 'Asia/Hong_Kong', 'Asia/Shanghai', 'Asia/Kolkata', 'Asia/Colombo', 'Asia/Dhaka', 'Asia/Kathmandu', 'Europe/London', 'Europe/Berlin', 'Europe/Paris', 'Europe/Amsterdam', 'Europe/Rome', 'Europe/Istanbul', 'Africa/Nairobi', 'Africa/Cairo', 'America/Toronto', 'America/New_York'].map((tz) => <SelectItem key={tz} value={tz}>{tz}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label>EDI zone</Label>
+                    <Select value={apForm.zoneCode || 'NONE'} onValueChange={(v) => setApForm({ ...apForm, zoneCode: v === 'NONE' ? '' : v })}>
+                      <SelectTrigger><SelectValue placeholder="— none —" /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="NONE">— none —</SelectItem>
+                        {zones.map((z) => <SelectItem key={z.code} value={z.code}>{z.code} · {z.name}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="flex items-center gap-2 sm:col-span-2">
+                    <Switch checked={apForm.eCustoms} onCheckedChange={(v) => setApForm({ ...apForm, eCustoms: v })} aria-label="Electronic customs" />
+                    <Label className="cursor-pointer">Electronic customs integration (ICS2 / PLACI pre-lodgement)</Label>
+                  </div>
+                </div>
+                <DialogFooter>
+                  <Button variant="outline" onClick={() => setApOpen(false)}>Cancel</Button>
+                  <Button
+                    onClick={saveAirport}
+                    disabled={busy || apForm.name.length < 3 || apForm.city.length < 2 || apForm.country.length < 3 || (!editingAp && !/^[A-Za-z]{3}$/.test(apForm.iata))}
+                  >
+                    {editingAp ? 'Save changes' : 'Add airport'}
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          ) : (
+            <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground"><Eye className="h-3.5 w-3.5" /> Read-only · master.manage (ADMIN) required to add airports</span>
+          )}
+        </div>
+        <Card>
+          <CardContent className="p-0">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>IATA</TableHead>
+                  <TableHead>Name</TableHead>
+                  <TableHead>City / Country</TableHead>
+                  <TableHead>Timezone</TableHead>
+                  <TableHead>Zone</TableHead>
+                  <TableHead>Customs</TableHead>
+                  {mayManageAirports && <TableHead className="text-right">Edit</TableHead>}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {airports.map((a) => (
+                  <TableRow key={a.iata}>
+                    <TableCell className="font-mono font-bold">{a.iata}</TableCell>
+                    <TableCell className="text-xs">{a.name}</TableCell>
+                    <TableCell className="text-xs">{a.city} · {a.country}</TableCell>
+                    <TableCell className="font-mono text-xs">{a.timezone}</TableCell>
+                    <TableCell>{a.zoneCode ? <TagBadge label="ZONE" text={a.zoneCode} /> : <span className="text-xs text-muted-foreground">—</span>}</TableCell>
+                    <TableCell>{a.eCustoms ? <TagBadge label="ICS2" text="e-customs" /> : <span className="text-xs text-muted-foreground">manual</span>}</TableCell>
+                    {mayManageAirports && (
+                      <TableCell className="text-right">
+                        <Button variant="ghost" size="sm" className="h-7 px-2" onClick={() => openEditAirport(a)} title={`Edit ${a.iata}`}>
+                          <Pencil className="h-3 w-3" />
+                        </Button>
+                      </TableCell>
+                    )}
+                  </TableRow>
+                ))}
+                {airports.length === 0 && (
+                  <TableRow><TableCell colSpan={7} className="py-6 text-center text-xs text-muted-foreground">No airports loaded yet.</TableCell></TableRow>
+                )}
+              </TableBody>
+            </Table>
           </CardContent>
         </Card>
       </TabsContent>
