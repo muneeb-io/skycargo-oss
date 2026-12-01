@@ -1,0 +1,26 @@
+1AIRLINE STANDARD SCHEDULE DATA SET
+2LSQX     W26 25OCT2627MAR2702NOV26SSIM
+3 SQX301 0101J25OCT2627MAR271234567 LHE0830    +0500  JED1135    +0300  77W                                        
+3 SQX302 0102J25OCT2627MAR271234567 JED1310    +0300  LHE1920    +0500  77W                                        
+3 SQX311 0201J25OCT2627MAR271 3 5   KHI0915    +0500  RUH1210    +0300  77E                                        
+3 SQX312 0202J25OCT2627MAR271 3 5   RUH1345    +0300  KHI1935    +0500  77E                                        
+3 SQX601 0301J25OCT2627MAR271234567 LHE0230    +0500  DXB0520    +0400  A320                                        
+3 SQX602 0302J25OCT2627MAR271234567 DXB0645    +0400  LHE1115    +0500  A320                                        
+3 SQX621 0401J25OCT2627MAR27 2 4 6  KHI0315    +0500  DXB0500    +0400  A320                                        
+3 SQX622 0402J25OCT2627MAR27 2 4 6  DXB0630    +0400  KHI1030    +0500  A320                                        
+3 SQX701 0501J25OCT2627MAR2712345   ISB0400    +0500  DXB0640    +0400  A320                                        
+3 SQX702 0502J25OCT2627MAR2712345   DXB0800    +0400  ISB1215    +0500  A320                                        
+3 SQX720 0601F25OCT2627MAR27 2 4 6  LHE2200    +0500  BKK0230    +0700  77F                                        
+3 SQX721 0602F25OCT2627MAR27 2 4 6  BKK0400    +0700  LHE0830    +0500  77F                                        
+3 SQX731 0701F25OCT2627MAR271   5   KHI0330    +0500  FRA0905    +0100  77F                                        
+3 SQX732 0702F25OCT2627MAR271   5   FRA1130    +0100  KHI2245    +0500  77F                                        
+3 SQX401 0801J25OCT2627MAR2712345   LHE0930    +0500  LHR1430    +0000  77W                                        
+3 SQX402 0802J25OCT2627MAR2712345   LHR1700    +0000  LHE0630    +0500  77W                                        
+3 SQX501 0901J25OCT2627MAR27 2 4 6  KHI2300    +0500  BKK0455    +0700  A320                                        
+3 SQX502 0902J25OCT2627MAR27 2 4 6  BKK0630    +0700  KHI0955    +0500  A320                                        
+3 SQX801 1001J25OCT2627MAR271234567 LHE0645    +0500  KHI0755    +0500  A320                                        
+3 SQX802 1002J25OCT2627MAR271234567 KHI0845    +0500  LHE0955    +0500  A320                                        
+3 SQX805 1101J25OCT2627MAR27 2  5   ISB0900    +0500  GIL1000    +0500  AT7                                        
+3 SQX806 1102J25OCT2627MAR27 2  5   GIL1100    +0500  ISB1200    +0500  AT7                                        
+3 SQX990     J25OCT2627MAR271234567 LHE0000    +0500  LHE2359    +0500  A320                                        
+50007E08
