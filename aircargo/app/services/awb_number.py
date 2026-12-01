@@ -9,7 +9,7 @@ KNOWN_AIRLINE_PREFIXES = {
     "125": ("BA", "British Airways"),
     "160": ("CX", "Cathay Pacific"),
     "157": ("QF", "Qantas"),
-    "214": ("PK", "PIA - Pakistan International"),
+    "555": ("SQX", "SkyCargo Express (fictional demo)"),
 }
 
 _RE = re.compile(r"^(\d{3})-(\d{7})(\d)$")
