@@ -8,9 +8,9 @@ import csv
 from collections import Counter, defaultdict
 from datetime import date, timedelta
 
-PATH = "/home/z/my-project/docs/ssim-samples/SSIM-SAMPLE-W26-LOCAL-FOR-CARGO.txt"
-OUT_JSON = "/home/z/my-project/download/ssim_local_w26_parsed.json"
-OUT_CSV = "/home/z/my-project/download/ssim_local_w26_legs.csv"
+PATH = "docs/ssim-samples/SSIM-SAMPLE-W26-LOCAL-FOR-CARGO.txt"
+OUT_JSON = "download/ssim_local_w26_parsed.json"
+OUT_CSV = "download/ssim_local_w26_legs.csv"
 
 MONTHS = {m: i + 1 for i, m in enumerate(
     ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"])}

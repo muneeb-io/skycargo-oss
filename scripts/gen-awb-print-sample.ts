@@ -28,7 +28,7 @@ const html = awbFormHtml({
   routingTo1: 'LHE', routingBy1: 'KHI',
   routingTo2: 'LHR', routingBy2: 'KHI',
   routingAirportOfDest: 'LHR',
-  issuingCarrierName: 'PAKISTAN INTL. CARGO CO. (DEMO)',
+  issuingCarrierName: 'SKYCARGO INTL. CARGO CO. (DEMO)',
   issuingCarrierAddress: 'Jinnah International Airport, Karachi — CASS Airline Code 214',
   declaredValueCarriage: 0,
   declaredValueCustoms: 0,
@@ -42,7 +42,7 @@ const html = awbFormHtml({
   pieces: 24,
   grossWeightKg: 811.5,
   chargeableWeightKg: 811.5,
-  awbFlightNo: 'PK711',
+  awbFlightNo: 'SQX711',
   awbFlightDate: '2026-11-05T10:00:00Z',
   executionDate: '2026-11-03T09:30:00Z',
   executionPlace: 'Karachi',
@@ -60,5 +60,5 @@ const html = awbFormHtml({
   ],
 })
 
-await Bun.write('/home/z/my-project/download/AWB_print_standard_form.html', html)
+await Bun.write('download/AWB_print_standard_form.html', html)
 console.log('written download/AWB_print_standard_form.html')

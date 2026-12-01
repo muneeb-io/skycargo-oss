@@ -570,8 +570,8 @@ def build_html(d: dict) -> str:
 
 def main():
     html = build_html(DATA)
-    out_html = "/home/z/my-project/download/awb_print_template.html"
-    out_json = "/home/z/my-project/download/awb_sample_data.json"
+    out_html = "download/awb_print_template.html"
+    out_json = "download/awb_sample_data.json"
     with open(out_html, "w") as f:
         f.write(html)
     with open(out_json, "w") as f:

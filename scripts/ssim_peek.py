@@ -1,7 +1,7 @@
 """Quick raw peek at a LOCAL FOR CARGO SSIM sample: line count, lengths, record types."""
 from collections import Counter
 
-PATH = "/home/z/my-project/docs/ssim-samples/SSIM-SAMPLE-W26-LOCAL-FOR-CARGO.txt"
+PATH = "docs/ssim-samples/SSIM-SAMPLE-W26-LOCAL-FOR-CARGO.txt"
 
 raw = open(PATH, "rb").read()
 print("bytes:", len(raw))
