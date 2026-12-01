@@ -126,40 +126,40 @@ describe('Schedule expansion (days of operation)', () => {
 })
 
 // ============================================================
-// PIA "LOCAL FOR CARGO" 200-char fixed-width SSIM format
+// Airline "LOCAL FOR CARGO" 200-char fixed-width SSIM format
 // ============================================================
 import { detectSsimFormat, type ParsedSchedule } from '../../src/lib/cargo/ssim-parser'
 
 const pad200 = (s: string) => (s.length > 194 ? s.slice(0, 194) : s.padEnd(194, ' '))
 const seqOf = (s: string, n: number) => pad200(s) + String(n).padStart(6, '0')
 
-/** Build a synthetic PIA-local file: header, season line, type-3 legs, trailer. */
-function buildPiaFile(legs: string[]): string {
+/** Build a synthetic LOCAL_CARGO file: header, season line, type-3 legs, trailer. */
+function buildLocalCargoFile(legs: string[]): string {
   const lines: string[] = []
   let seq = 1
   lines.push(seqOf('1AIRLINE STANDARD SCHEDULE DATA SET', seq++))
   for (let i = 0; i < 13; i++) lines.push(seqOf('0'.repeat(200), 0)) // zero fillers (no seq)
-  lines.push(seqOf('2LPK      W26 06NOV2627MAR2702NOV26SSIM ', seq++))
+  lines.push(seqOf('2LSQX     W26 06NOV2627MAR2702NOV26SSIM ', seq++))
   for (const l of legs) lines.push(seqOf(l, seq++))
   const lastDataSeq = seq - 1
-  lines.push(pad200(`5 PK`) + `${String(lastDataSeq).padStart(6, '0')}E${String(seq).padStart(6, '0')}`)
+  lines.push(pad200(`5 SQX`) + `${String(lastDataSeq).padStart(6, '0')}E${String(seq).padStart(6, '0')}`)
   return lines.join('\r\n') + '\r\n'
 }
 
 const leg = (o: { flight: string; rot: string; legNo?: string; svc?: string; from: string; to: string; days: string; dep: string; std: string; arr: string; sta: string; ac: string }) =>
-  '3 PK ' + o.flight.padStart(4, ' ') + o.rot + (o.legNo ?? '01') + (o.svc ?? 'J') + o.from + o.to +
+  '3 SQX' + o.flight.padStart(4, ' ') + o.rot + (o.legNo ?? '01') + (o.svc ?? 'J') + o.from + o.to +
   o.days.padEnd(7, ' ').slice(0, 7) + ' ' + o.dep + o.std + o.std + '+0500  ' + o.arr + o.sta + o.sta + '+0300  ' + o.ac
 
-describe('PIA LOCAL format detection', () => {
-  test('200-char lines detected as PIA_LOCAL', () => {
-    const pia = buildPiaFile([leg({ flight: '149', rot: '01', from: '06NOV26', to: '06NOV26', days: '    5  ', dep: 'MUX', std: '2115', arr: 'DMM', sta: '2315', ac: '320' })])
-    expect(detectSsimFormat(pia)).toBe('PIA_LOCAL')
+describe('LOCAL_CARGO format detection', () => {
+  test('200-char lines detected as LOCAL_CARGO', () => {
+    const sample = buildLocalCargoFile([leg({ flight: '149', rot: '01', from: '06NOV26', to: '06NOV26', days: '    5  ', dep: 'MUX', std: '2115', arr: 'DMM', sta: '2315', ac: '320' })])
+    expect(detectSsimFormat(sample)).toBe('LOCAL_CARGO')
     expect(detectSsimFormat(VALID_SSM)).toBe('SSM')
   })
 })
 
-describe('PIA LOCAL parsing', () => {
-  const PIA = buildPiaFile([
+describe('LOCAL_CARGO parsing', () => {
+  const SEASON = buildLocalCargoFile([
     // rotation 01: MUX->DMM on Friday 06NOV26 (one-day period)
     leg({ flight: '149', rot: '01', from: '06NOV26', to: '06NOV26', days: '    5  ', dep: 'MUX', std: '2115', arr: 'DMM', sta: '2315', ac: '320' }),
     // rotation 01 leg 02: return DMM->MUX departing early Saturday 07NOV26
@@ -167,15 +167,15 @@ describe('PIA LOCAL parsing', () => {
     // weekly rotation across a month: KHI->JED daily (days 1234567) 01DEC26..07DEC26
     leg({ flight: '301', rot: '07', from: '01DEC26', to: '07DEC26', days: '1234567', dep: 'KHI', std: '0500', arr: 'JED', sta: '0830', ac: '777' }),
     // availability block: KHI->KHI with aircraft type in the flight field
-    '3 PK A3200101Y09NOV2609NOV261       KHI12001200+0500  KHI06590659+0500  32A',
+    '3 SQXA3200101Y09NOV2609NOV261       KHI12001200+0500  KHI06590659+0500  32A',
     // availability block with valid-looking flight number, same station
     leg({ flight: 'BGY', rot: '01', from: '10DEC26', to: '14JAN27', days: '1234567', dep: 'KHI', std: '0500', arr: 'KHI', sta: '0459', ac: '777' }),
   ])
 
-  const result = parseSsim(PIA)
+  const result = parseSsim(SEASON)
 
   test('format, season header and counts', () => {
-    expect(result.format).toBe('PIA_LOCAL')
+    expect(result.format).toBe('LOCAL_CARGO')
     expect(result.season?.code).toBe('W26')
     expect(result.season?.from?.toISOString()).toBe('2026-11-06T00:00:00.000Z')
     expect(result.season?.to?.toISOString()).toBe('2027-03-27T00:00:00.000Z')
@@ -187,7 +187,7 @@ describe('PIA LOCAL parsing', () => {
 
   test('type-3 fields decoded at the right offsets', () => {
     const s = result.schedules[0] as ParsedSchedule
-    expect(s.flightNo).toBe('PK149')
+    expect(s.flightNo).toBe('SQX149')
     expect(s.origin).toBe('MUX')
     expect(s.destination).toBe('DMM')
     expect(s.stdTime).toBe('2115')
@@ -202,7 +202,7 @@ describe('PIA LOCAL parsing', () => {
   })
 
   test('both legs of one rotation survive (per-leg upsert key)', () => {
-    const legs = result.schedules.filter((s) => s.flightNo === 'PK149')
+    const legs = result.schedules.filter((s) => s.flightNo === 'SQX149')
     expect(legs.length).toBe(2)
     expect(legs.map((l) => l.legNo).sort()).toEqual(['01', '02'])
     // leg-02 is the overnight return (STA 0530 next morning)
@@ -210,7 +210,7 @@ describe('PIA LOCAL parsing', () => {
   })
 
   test('stats aggregated', () => {
-    expect(result.stats?.uniqueFlights).toBe(2) // PK149 + PK301
+    expect(result.stats?.uniqueFlights).toBe(2) // SQX149 + SQX301
     expect(result.stats?.stations).toBe(4) // MUX, DMM, KHI, JED
     expect(result.stats?.aircraftTypes).toContain('777')
   })
@@ -224,9 +224,9 @@ describe('PIA LOCAL parsing', () => {
   })
 
   test('idempotent duplicate collapse', () => {
-    const dup = parseSsim(PIA + PIA)
+    const dup = parseSsim(SEASON + SEASON)
     expect(dup.schedules.length).toBe(3) // schedule records collapse
-    expect(dup.duplicates).toBe(3) // PK149 leg01 + leg02 + PK301
+    expect(dup.duplicates).toBe(3) // SQX149 leg01 + leg02 + SQX301
     expect(dup.availabilityBlocks).toBe(4) // availability counted per occurrence (2 per copy)
   })
 })

@@ -120,7 +120,7 @@ export async function POST(req: Request) {
     await db.messageLog.create({
       data: {
         direction: 'IN',
-        messageType: parsed.format === 'PIA_LOCAL' ? 'SSIM' : parsed.advisories.length > 0 ? 'ASM' : 'SSM',
+        messageType: parsed.format === 'LOCAL_CARGO' ? 'SSIM' : parsed.advisories.length > 0 ? 'ASM' : 'SSM',
         standard: parsed.format,
         channel: input.channel,
         status: 'PROCESSED',
