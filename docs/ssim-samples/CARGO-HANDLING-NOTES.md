@@ -78,8 +78,8 @@ step maps to SkyCargo OSS screens and messages.
 | Acceptance | FSU BKD/FOH/RCS | Origin + destination routing rules |
 | Manifest / departure | FFM / FSU MAN+DEP | Downline stations |
 | Arrival / delivery | FSU ARR/RCF/NFD/DLV | Destination stations + emails |
-| Schedule intake | SSIM (SSM / PIA_LOCAL) | Flights → SSIM Import |
+| Schedule intake | SSIM (SSM / LOCAL_CARGO) | Flights → SSIM Import |
 | Movement actuals | MVT (AHM 780) | Flight Movement detail paste |
 
-All sample data in the demo database is fictional (`555-` AWBs, `SQX`/`PK`
-designators, `.example` addresses).
+All sample data in the demo database is fictional (`555-` AWBs, `SQX`
+designator, `.example` addresses).

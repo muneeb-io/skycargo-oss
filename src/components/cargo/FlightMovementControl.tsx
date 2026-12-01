@@ -644,7 +644,7 @@ export function FlightMovementControl({ refreshToken }: { refreshToken: number }
                         onChange={(e) => setMvtPaste(e.target.value)}
                         rows={4}
                         spellCheck={false}
-                        placeholder={"MVT\nPK149/06.AP-BID.MUX\nAD1615/1620 EA2015 DMM\nDL32/0010\nSI DEICING"}
+                        placeholder={"MVT\nSQX149/06.AP-CID.MUX\nAD1615/1620 EA2015 DMM\nDL32/0010\nSI DEICING"}
                         className="w-full rounded border bg-muted/30 p-2 font-mono text-[10px] outline-none focus:ring-1 focus:ring-ring"
                       />
                       {mvtNote && (

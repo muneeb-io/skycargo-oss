@@ -2,6 +2,10 @@
   "name": "skycargo-oss",
   "version": "2.0.0",
   "private": true,
+  "overrides": {
+    "deepmerge-ts": "^8.0.0",
+    "effect": "^3.22.1"
+  },
   "scripts": {
     "dev": "bun prisma/seed-if-empty.ts && sh -c 'if [ -f .next/standalone/server.js ]; then DEMO_AUTH=${DEMO_AUTH:-1} NODE_ENV=production PORT=3000 node .next/standalone/server.js; else next dev -p 3000; fi' 2>&1 | tee dev.log",
     "dev:real": "bun prisma/seed-if-empty.ts && next dev -p 3000 2>&1 | tee dev.log",

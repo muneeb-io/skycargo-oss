@@ -82,14 +82,14 @@ def seed_demo() -> bool:
         from app.models import Partner, RoutingRule
         db.add(Partner(name="EK Cargo Reservations", kind="AIRLINE", carrier_code="EK",
                        sita_address="DXBEKEK"))
-        db.add(Partner(name="PIA Cargo Control", kind="AIRLINE", carrier_code="PK",
+        db.add(Partner(name="SQX Cargo Control", kind="AIRLINE", carrier_code="SQX",
                        sita_address="KHIPKPX"))
         db.add(Partner(name="LHE GHA Handling", kind="GHA", carrier_code=None,
                        sita_address="LHEPKGH"))
         for mt in sorted(MESSAGE_TYPES) + ["XFWB", "XFZB", "XFFM", "XFHL", "XFNM", "XCSN", "XSDG"]:
             db.add(RoutingRule(message_type=mt, carrier_code="", station="",
                                destination_sita="DXBEKEK", transport="CONSOLE"))
-        db.add(RoutingRule(message_type="FSU", carrier_code="PK", station="LHE",
+        db.add(RoutingRule(message_type="FSU", carrier_code="SQX", station="LHE",
                            destination_sita="KHIPKPX", transport="CONSOLE"))
 
         for key, title, body, steps in HELP:

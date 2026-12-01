@@ -106,7 +106,7 @@ type QueryMode = (typeof QUERIES)[number]['id']
 
 const ULD_TYPES = ['AKE', 'AKH', 'PMC', 'PAG', 'PLA', 'AMA', 'RKN']
 
-/** "PK300 23NOV" style stamp the legacy screen used for flights. */
+/** "SQX300 23NOV" style stamp the legacy screen used for flights. */
 function ddmmm(iso: string): string {
   const d = new Date(iso)
   return `${String(d.getDate()).padStart(2, '0')}${d.toLocaleString('en-GB', { month: 'short' }).toUpperCase()}`

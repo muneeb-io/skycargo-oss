@@ -11,7 +11,7 @@ import { CARRIER } from '@/lib/cargo/constants'
  * form, so the API mirrors that with an explicit `action` discriminator
  * instead of scattering six micro-endpoints. Each action is guarded, runs in
  * a transaction where it touches more than one row, and writes an AuditLog
- * entry so the Admin tab can answer "who planned this ULD on PK300 and when".
+ * entry so the Admin tab can answer "who planned this ULD on SQX300 and when".
  *
  * Business rules enforced here (each has a reason):
  * - `code` is never editable (printed on tags/manifests; same rule as

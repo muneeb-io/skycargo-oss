@@ -281,7 +281,7 @@ describe('round-trip · builders emit spec-exact text', () => {
 
   test('departure builder puts >2 delays into EDL per element 8.4', () => {
     const txt = buildMvtDeparture({
-      airline: 'PK',
+      airline: 'SQX',
       flightNo: '149',
       dayOfMonthUtc: 6,
       airport: 'MUX',
@@ -369,10 +369,10 @@ describe('rejection paths', () => {
 })
 
 describe('operator-real-world tolerance', () => {
-  test('hyphenated registration (AP-BID style) accepted and stripped to spec form', () => {
-    const p = parseMvt(['MVT', 'PK149/06.AP-BID.MUX', 'AD1615/1620 EA2015 DMM', 'DL32/0010', 'SI DEICING'].join('\n'))
+  test('hyphenated registration (AP-CID style) accepted and stripped to spec form', () => {
+    const p = parseMvt(['MVT', 'SQX149/06.AP-CID.MUX', 'AD1615/1620 EA2015 DMM', 'DL32/0010', 'SI DEICING'].join('\n'))
     expect(p.errors).toEqual([])
-    expect(p.flight).toMatchObject({ airline: 'PK', flightNo: '149', dayOfMonth: '06', registration: 'APBID', airport: 'MUX' })
+    expect(p.flight).toMatchObject({ airline: 'SQX', flightNo: '149', dayOfMonth: '06', registration: 'APCID', airport: 'MUX' })
     expect(p.delays).toEqual([{ code: '32', alpha: 'GL', minutes: 10 }])
     expect(p.supplementaryInfo).toBe('DEICING')
   })

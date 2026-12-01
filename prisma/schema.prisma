@@ -29,6 +29,24 @@ model Airport {
   zone           Zone?   @relation(fields: [zoneCode], references: [code])
 }
 
+// AIRLINE MASTER (Admin → Airlines · "airlines add krny ka option"):
+// carrier partners the operator interlines with — 2-letter designator,
+// 3-digit AWB accounting prefix (Resolution 600a), contact country and
+// cargo capability. The operator's own carrier (CARRIER.code, prefix 555)
+// is seeded here too so AWB stock and flights always have an owning airline.
+model Airline {
+  id        String   @id @default(cuid())
+  iataCode  String   @unique // 2-letter designator, e.g. SQX
+  prefix    String   @unique // 3-digit AWB accounting prefix, e.g. 555
+  name      String
+  country   String
+  alliance  String? // marketing alliance / partnership label (free text)
+  cargo     Boolean  @default(true) // operates cargo (belly and/or freighter)
+  active    Boolean  @default(true)
+  remarks   String?
+  createdAt DateTime @default(now())
+}
+
 // ------------------------------------------------------------
 // EDI NETWORK CONFIG — where partner messages are addressed.
 //
@@ -128,7 +146,7 @@ model AircraftProfile {
   iataCode          String? // IATA single-letter equipment group (W)
   category          String   @default("PASSENGER") // PASSENGER | CARGO | COMBI
   carrierCode       String? // operating airline designator (SQX)
-  registration      String? // tail number when profiled per airframe (AP-BMS)
+  registration      String? // tail number when profiled per airframe (AP-CMS)
   origin            String? // route lane the profile budgets for (LHE) · null = type-wide default
   destination       String? // (RUH)
   effectiveFrom     DateTime? // config version stamp shown on the profile screen
@@ -310,7 +328,7 @@ model Schedule {
   aircraftTypeCode String
   validFrom        DateTime
   validTo          DateTime
-  // Airline-local "LOCAL FOR CARGO" SSIM variant (format token PIA_LOCAL kept
+  // Airline-local "LOCAL FOR CARGO" SSIM variant (format token LOCAL_CARGO
   // for stored-data compatibility): every type-3 record is one aircraft
   // rotation leg — rotation/legNo identify the leg inside the rotation
   // (upsert key = flightNo + periodFrom + rotation + legNo). NULL for the
@@ -321,7 +339,7 @@ model Schedule {
   arrUtcOffset     String? // "+0300" as filed
   serviceType      String? // SSIM Appendix C service type code (J/S/F/M/H/...)
   status           String @default("ACTIVE") // ACTIVE | CANCELLED | REPLACED
-  source           String @default("SSIM") // SSIM | PIA_LOCAL | MANUAL
+  source           String @default("SSIM") // SSIM | LOCAL_CARGO | MANUAL
   remarks          String?
   createdAt        DateTime @default(now())
   flights          Flight[]

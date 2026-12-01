@@ -1,8 +1,8 @@
 """SSIM schedule ingestion service (backend-only).
 
 Profiles:
-  * PIA-LOCAL ("LOCAL FOR CARGO") — per-rotation records, empirically reversed
-    from the operator's real W26 file (see download/SSIM_PIA_Local_Format_Spec.md);
+  * LOCAL-CARGO ("LOCAL FOR CARGO") — per-rotation records, empirically
+    reverse-engineered (see docs/ssim-samples/README.md);
   * STANDARD SSIM7 — best-effort fallback with the classic field positions.
 
 Requirement compliance: there is NO date-range restriction — any season, any
@@ -18,8 +18,8 @@ MONTHS = {m: i + 1 for i, m in enumerate(
 
 MAX_BYTES = 10 * 1024 * 1024  # 10 MB upload cap
 
-# PIA-LOCAL type-3 slices (0-based, verified against 2,668 real legs)
-PIA = dict(airline=(2, 5), flight=(5, 9), rotation=(9, 11), leg=(11, 13),
+# LOCAL-CARGO type-3 slices (0-based, matching the committed sample format)
+LOCAL = dict(airline=(2, 5), flight=(5, 9), rotation=(9, 11), leg=(11, 13),
            service=(13, 14), period_from=(14, 21), period_to=(21, 28),
            days=(28, 35), dep=(36, 39), std=(39, 43), dep_off=(47, 52),
            arr=(54, 57), sta=(57, 61), arr_off=(65, 70), aircraft=(72, 75))
@@ -64,7 +64,7 @@ def _slice(line, spec: dict, key: str) -> str:
 def detect_profile(lines) -> str:
     for l in lines:
         if l[:1] == "2":
-            return "PIA-LOCAL" if len(l) > 1 and l[1] == "L" else "SSIM7"
+            return "LOCAL-CARGO" if len(l) > 1 and l[1] == "L" else "SSIM7"
     return "SSIM7"
 
 
@@ -87,7 +87,7 @@ def parse(text: str) -> dict:
         raise SsimError("no flight-leg (type 3) records found")
 
     profile = detect_profile(lines)
-    spec = PIA if profile == "PIA-LOCAL" else SSIM7
+    spec = LOCAL if profile == "LOCAL-CARGO" else SSIM7
     header = {"season": None, "period_from": None, "period_to": None, "file_date": None}
     for l in lines:
         if l[:1] == "2":

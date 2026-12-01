@@ -1,5 +1,5 @@
 """
-PIA SSIM 'LOCAL FOR CARGO' file — full structure analysis + parser.
+SSIM 'LOCAL FOR CARGO' sample file — structure analysis + parser.
 Derives field boundaries empirically, validates, emits JSON + CSV + console report.
 """
 import re
@@ -8,9 +8,9 @@ import csv
 from collections import Counter, defaultdict
 from datetime import date, timedelta
 
-PATH = "/home/z/my-project/upload/SSIM PIA WINTER SCHEDULE 2026 LOCAL FOR CARGO Eff 06NOV26 till 27mar27 02NOV26.txt"
-OUT_JSON = "/home/z/my-project/download/ssim_pia_w26_parsed.json"
-OUT_CSV = "/home/z/my-project/download/ssim_pia_w26_legs.csv"
+PATH = "/home/z/my-project/docs/ssim-samples/SSIM-SAMPLE-W26-LOCAL-FOR-CARGO.txt"
+OUT_JSON = "/home/z/my-project/download/ssim_local_w26_parsed.json"
+OUT_CSV = "/home/z/my-project/download/ssim_local_w26_legs.csv"
 
 MONTHS = {m: i + 1 for i, m in enumerate(
     ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"])}
@@ -277,7 +277,7 @@ def main():
                    "periodTo": str(p_to), "fileDate": str(file_date),
                    "tokens": toks, "trailerRaw": trailer},
         "layout": {
-            "note": "PIA LOCAL variant (0-based slices on 200-char CRLF lines); "
+            "note": "LOCAL_CARGO LOCAL variant (0-based slices on 200-char CRLF lines); "
                     "deviates from canonical SSIM7 - see spec doc",
             "airline": "[2:5]", "flightRightJustified": "[5:9]", "rotation": "[9:11]",
             "leg": "[11:13]", "serviceFlag": "[13]", "periodFrom": "[14:21]",

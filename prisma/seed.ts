@@ -73,6 +73,27 @@ async function main() {
   await db.aircraftProfilePosition.deleteMany()
   await db.aircraftProfile.deleteMany()
   await db.aircraftType.deleteMany()
+  // SEED-IDEMPOTENT (setup log round 2): the clean-slate list was missing
+  // 15 child tables — rerunning the seed crashed with P2002/P2003 because
+  // user-bound rows (UserStation, UserDuty, duty catalog, UPU mail, edit
+  // locks, presence pings…) survived the wipe and collided with the fresh
+  // creates. Children first, always — every User/Participant-referencing
+  // table is cleared BEFORE its parent.
+  await db.printLog.deleteMany()
+  await db.upuMailItem.deleteMany()
+  await db.upuDispatch.deleteMany()
+  await db.pageVisit.deleteMany()
+  await db.pagePresence.deleteMany()
+  await db.userPreference.deleteMany()
+  await db.groupDutyMember.deleteMany()
+  await db.userDuty.deleteMany()
+  await db.editLock.deleteMany()
+  await db.counter.deleteMany()
+  await db.userStation.deleteMany()
+  await db.odlnLimit.deleteMany()
+  await db.iataManual.deleteMany()
+  await db.setting.deleteMany()
+  await db.dutyCode.deleteMany()
   await db.awbStock.deleteMany()
   await db.user.deleteMany()
   await db.participant.deleteMany()
@@ -101,6 +122,21 @@ async function main() {
     { iata: 'FRA', name: 'Frankfurt Airport', city: 'Frankfurt', country: 'Germany', timezone: 'Europe/Berlin', zoneCode: 'EUROPE' },
   ]
   for (const a of airportData) await db.airport.create({ data: a })
+
+  // ---------------- Airlines ----------------
+  // AIRLINE MASTER (Admin → Airlines): the operator's own carrier plus the
+  // interline partners it handles freight for. The 3-digit AWB accounting
+  // prefix (Resolution 600a) of the own carrier matches the seeded AWB stock.
+  // IDEMPOTENT: upserts keyed on the designator — safe on every re-run.
+  const AIRLINES = [
+    { iataCode: CARRIER.code, prefix: '555', name: CARRIER.name, country: 'Pakistan', alliance: 'own fleet', cargo: true, remarks: 'Demo operator · owns AWB stock 555-456xxxx' },
+    { iataCode: 'KX', prefix: '222', name: 'Karavan Air Cargo', country: 'Pakistan', alliance: 'interline partner', cargo: true, remarks: 'Domestic trucking + short-haul feeder' },
+    { iataCode: 'VV', prefix: '777', name: 'Verde Cargo', country: 'UAE', alliance: 'interline partner', cargo: true, remarks: 'Gulf freighter operator' },
+    { iataCode: 'RB', prefix: '888', name: 'Meridian Air', country: 'Germany', alliance: 'block-space partner', cargo: false, remarks: 'EU belly-carrier partner' },
+    { iataCode: 'GT', prefix: '666', name: 'AeroGlobal Cargo', country: 'Singapore', alliance: 'interline partner', cargo: true, remarks: 'Far-East freighter partner' },
+  ]
+  for (const al of AIRLINES) await db.airline.upsert({ where: { iataCode: al.iataCode }, update: {}, create: al })
+  console.log(`  airlines: ${AIRLINES.length} (own carrier + interline partners)`)
 
   // ---------------- Aircraft types ----------------
   const b738f = await db.aircraftType.create({
@@ -249,23 +285,26 @@ async function main() {
   // ---------------- Participants ----------------
   // CASS numbering (user spec): 7-digit CASS ID + 4-digit branch code shown
   // IN FRONT of it. Values are dummy but format-real.
-  const agent1 = await db.participant.create({ data: { code: 'AG-7842', name: 'Al-Noor Cargo Services', type: 'AGENT', contactName: 'Imran Sheikh', email: 'imran@alnoorcargo.pk', phone: '+92 300 841 2244', fax: '+92 42 111 223', address: '12-B, Cargo Village, Walton Road', zip: '54000', city: 'Lahore', country: 'Pakistan', cassAgent: true, cassId: '1145678', branchCode: '4021', misCode: 'LHE-AN-01', accountNo: 'ACC-102938', vatNo: 'PK-3298-7', taxNo: '1234567-8', iataCommissionPct: 5, currency: 'USD', invoiceDueDays: 30, billingAgent: 'Al-Noor Head Office', signedEdiAgreement: true, importAgent: false, noInvoice: false, creditLimit: 50000, loyaltyScore: 88 } })
-  const agent2 = await db.participant.create({ data: { code: 'AG-9121', name: 'FastTrack Logistics', type: 'AGENT', contactName: 'Sana Malik', email: 'sana@fasttracklogistics.com', phone: '+92 321 555 8891', address: 'Plot 44, SITE Area', zip: '75700', city: 'Karachi', country: 'Pakistan', cassAgent: true, cassId: '2098113', branchCode: '4002', misCode: 'KHI-FT-02', iataCommissionPct: 5, currency: 'PKR', invoiceDueDays: 21, signedEdiAgreement: false, importAgent: true, creditLimit: 30000, loyaltyScore: 74 } })
-  const agent3 = await db.participant.create({ data: { code: 'AG-3390', name: 'Star Freight Forwarders', type: 'AGENT', contactName: 'Bilal Ahmed', email: 'bilal@starfreight.pk', phone: '+92 333 442 7788', address: 'Blue Area, Block G-8', city: 'Islamabad', country: 'Pakistan', cassAgent: false, signedEdiAgreement: true, iataCommissionPct: 3, currency: 'USD', invoiceDueDays: 45, creditLimit: 15000, loyaltyScore: 61 } })
-  const gha1 = await db.participant.create({ data: { code: 'GHA-LHE', name: 'LHE Ground Handling Co.', type: 'GHA', contactName: 'Rashid Mahmood', email: 'ops@lhegha.pk', phone: '+92 42 111 222', address: 'Allama Iqbal Intl Airport', city: 'Lahore', country: 'Pakistan', loyaltyScore: 80 } })
-  const interline1 = await db.participant.create({ data: { code: 'XX-4411', name: 'Gulf Sky Cargo (Interline)', type: 'INTERLINE', contactName: 'Faisal Al-Rashid', email: 'cargo@gulfsky.example', city: 'Dubai', country: 'UAE', loyaltyScore: 70 } })
+  // IDEMPOTENT (setup log round 2): every UNIQUE-keyed create below is an
+  // upsert — rerunning the seed can never crash with P2002 again, even if
+  // a concurrent process re-created the row between the wipe and here.
+  const agent1 = await db.participant.upsert({ where: { code: 'AG-7842' }, update: {}, create: { code: 'AG-7842', name: 'Al-Noor Cargo Services', type: 'AGENT', contactName: 'Imran Sheikh', email: 'imran@alnoorcargo.pk', phone: '+92 300 841 2244', fax: '+92 42 111 223', address: '12-B, Cargo Village, Walton Road', zip: '54000', city: 'Lahore', country: 'Pakistan', cassAgent: true, cassId: '1145678', branchCode: '4021', misCode: 'LHE-AN-01', accountNo: 'ACC-102938', vatNo: 'PK-3298-7', taxNo: '1234567-8', iataCommissionPct: 5, currency: 'USD', invoiceDueDays: 30, billingAgent: 'Al-Noor Head Office', signedEdiAgreement: true, importAgent: false, noInvoice: false, creditLimit: 50000, loyaltyScore: 88 } })
+  const agent2 = await db.participant.upsert({ where: { code: 'AG-9121' }, update: {}, create: { code: 'AG-9121', name: 'FastTrack Logistics', type: 'AGENT', contactName: 'Sana Malik', email: 'sana@fasttracklogistics.com', phone: '+92 321 555 8891', address: 'Plot 44, SITE Area', zip: '75700', city: 'Karachi', country: 'Pakistan', cassAgent: true, cassId: '2098113', branchCode: '4002', misCode: 'KHI-FT-02', iataCommissionPct: 5, currency: 'PKR', invoiceDueDays: 21, signedEdiAgreement: false, importAgent: true, creditLimit: 30000, loyaltyScore: 74 } })
+  const agent3 = await db.participant.upsert({ where: { code: 'AG-3390' }, update: {}, create: { code: 'AG-3390', name: 'Star Freight Forwarders', type: 'AGENT', contactName: 'Bilal Ahmed', email: 'bilal@starfreight.pk', phone: '+92 333 442 7788', address: 'Blue Area, Block G-8', city: 'Islamabad', country: 'Pakistan', cassAgent: false, signedEdiAgreement: true, iataCommissionPct: 3, currency: 'USD', invoiceDueDays: 45, creditLimit: 15000, loyaltyScore: 61 } })
+  const gha1 = await db.participant.upsert({ where: { code: 'GHA-LHE' }, update: {}, create: { code: 'GHA-LHE', name: 'LHE Ground Handling Co.', type: 'GHA', contactName: 'Rashid Mahmood', email: 'ops@lhegha.pk', phone: '+92 42 111 222', address: 'Allama Iqbal Intl Airport', city: 'Lahore', country: 'Pakistan', loyaltyScore: 80 } })
+  const interline1 = await db.participant.upsert({ where: { code: 'XX-4411' }, update: {}, create: { code: 'XX-4411', name: 'Gulf Sky Cargo (Interline)', type: 'INTERLINE', contactName: 'Faisal Al-Rashid', email: 'cargo@gulfsky.example', city: 'Dubai', country: 'UAE', loyaltyScore: 70 } })
 
   // ---------------- Users (RBAC demo) ----------------
   // Staff users carry the Cargospot account-form fields (employee block,
   // business access, station list); the agent user is office-bound.
-  await db.user.create({ data: {
+  await db.user.upsert({ where: { username: 'admin' }, update: {}, create: {
     username: 'admin', name: 'System Administrator', email: 'admin@skycargo.example', role: 'ADMIN',
     lastName: 'Administrator', firstName: 'System', allowNonSso: true,
     employeeNo: 'SQX-0001', jobTitle: 'System Administrator', language: 'EN',
     station: 'LHE', office: 'HQ Lahore', forCarrier: 'SQX', defaultCarrier: 'SQX',
     pwdNoExpiration: true, pwdSetAt: new Date(), passwordHash: hashPassword('admin'),
   } })
-  const opsLhe = await db.user.create({ data: {
+  const opsLhe = await db.user.upsert({ where: { username: 'ops.lhe' }, update: {}, create: {
     username: 'ops.lhe', name: 'Cargo Ops (Lahore)', email: 'ops.lhe@skycargo.example', role: 'AIRLINE_STAFF',
     lastName: 'Ops', firstName: 'Lahore', employeeNo: 'SQX-10241', managerEmployeeNo: 'SQX-01007',
     jobTitle: 'Cargo Operations Officer', language: 'EN', dutyText: 'Export acceptance, manifest, ULD control',
@@ -277,13 +316,13 @@ async function main() {
     { userId: opsLhe.id, station: 'LHE', seq: 0 },
     { userId: opsLhe.id, station: 'ISB', seq: 1 },
   ] })
-  await db.user.create({ data: {
+  await db.user.upsert({ where: { username: 'agent.alnoor' }, update: {}, create: {
     username: 'agent.alnoor', name: 'Sheikh, Imran', email: 'imran@alnoorcargo.pk', role: 'AGENT',
     lastName: 'Sheikh', firstName: 'Imran', participantId: agent1.id,
     phone: '+92 300 841 2244', language: 'EN', station: 'LHE', office: 'Al-Noor Cargo Services',
     pwdSetAt: new Date(), passwordHash: hashPassword('demo123'),
   } })
-  await db.user.create({ data: {
+  await db.user.upsert({ where: { username: 'gha.lhe' }, update: {}, create: {
     username: 'gha.lhe', name: 'Mahmood, Rashid', email: 'ops@lhegha.pk', role: 'GHA',
     lastName: 'Mahmood', firstName: 'Rashid', participantId: gha1.id,
     employeeNo: 'GHA-2211', jobTitle: 'Warehouse Supervisor', language: 'EN',
@@ -295,14 +334,14 @@ async function main() {
   // signed off — admin/admin · gha/gha · agent/agent (scrypt-hashed at seed).
   // seed-if-empty re-asserts these on every boot (without overwriting a
   // password the operator actually changed).
-  await db.user.create({ data: {
+  await db.user.upsert({ where: { username: 'gha' }, update: {}, create: {
     username: 'gha', name: 'GHA Operations', email: 'gha@skycargo.example', role: 'GHA',
     lastName: 'Operations', firstName: 'GHA', participantId: gha1.id,
     employeeNo: 'GHA-0002', jobTitle: 'Ground Handling', language: 'EN',
     station: 'LHE', office: 'LHE Ground Handling Co.',
     pwdSetAt: new Date(), passwordHash: hashPassword('gha'),
   } })
-  await db.user.create({ data: {
+  await db.user.upsert({ where: { username: 'agent' }, update: {}, create: {
     username: 'agent', name: 'Cargo Agent (Portal)', email: 'agent@skycargo.example', role: 'AGENT',
     lastName: 'Portal', firstName: 'Agent', participantId: agent1.id,
     employeeNo: 'AGT-0003', jobTitle: 'Forwarder Portal', language: 'EN',
@@ -311,7 +350,7 @@ async function main() {
   } })
 
   // ---------------- AWB stock ----------------
-  await db.awbStock.create({ data: { prefix: '555', rangeStart: '4560000', rangeEnd: '4560999', nextSerial: '4560012', status: 'IN_USE' } })
+  await db.awbStock.upsert({ where: { id: (await db.awbStock.findFirst({ where: { prefix: '555' } }))?.id ?? '__none__' }, update: {}, create: { prefix: '555', rangeStart: '4560000', rangeEnd: '4560999', nextSerial: '4560012', status: 'IN_USE' } })
 
   // ---------------- Rates (general tariff) ----------------
   const now = new Date()

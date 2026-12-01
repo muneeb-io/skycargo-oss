@@ -1,7 +1,7 @@
-"""Quick raw peek at PIA SSIM file: line count, lengths, record types."""
+"""Quick raw peek at a LOCAL FOR CARGO SSIM sample: line count, lengths, record types."""
 from collections import Counter
 
-PATH = "/home/z/my-project/upload/SSIM PIA WINTER SCHEDULE 2026 LOCAL FOR CARGO Eff 06NOV26 till 27mar27 02NOV26.txt"
+PATH = "/home/z/my-project/docs/ssim-samples/SSIM-SAMPLE-W26-LOCAL-FOR-CARGO.txt"
 
 raw = open(PATH, "rb").read()
 print("bytes:", len(raw))

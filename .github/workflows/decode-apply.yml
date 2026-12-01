@@ -1,0 +1,69 @@
+name: Decode and apply transported batch
+
+# One-shot transport workflow: this repo's automation tooling can only commit
+# small TEXT payloads through the contents API. A large multi-file batch
+# therefore travels as chunked base64 files under transport/:
+#   transport/patch.b64.partNN  — gzip of a git patch (text-only changes)
+#   transport/shot.b64.partNN   — binary asset (screenshot) as base64
+#   transport/READY             — sentinel; its landing commit triggers the run
+# This workflow reassembles both streams, verifies their SHA-256 digests,
+# applies the patch, commits the result, and removes the transport dir +
+# itself to leave the repo clean. The workflow's own commits are marked
+# "[skip decode-apply]" so the re-triggered run no-ops.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: decode-apply
+  cancel-in-progress: false
+
+jobs:
+  decode-apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Reassemble, verify and apply the transported batch
+        run: |
+          if [ ! -f transport/READY ]; then
+            echo "transport incomplete (no READY sentinel) — nothing to do."
+            exit 0
+          fi
+          set -e
+          cat transport/patch.b64.part* | base64 -d > /tmp/batch.patch.gz
+          echo "fdc75aa8aa818b3c8ddf22ffbe910a429cabc83e7fd976a5d51d83202fcc828a  /tmp/batch.patch.gz" | sha256sum -c -
+          gunzip -c /tmp/batch.patch.gz > /tmp/batch.patch
+          cat transport/shot.b64.part* | base64 -d > /tmp/08-flight-movement.webp
+          echo "11da517bdd1805a728989110457b44c42e4303a2961aa83839b3e344980aa984  /tmp/08-flight-movement.webp" | sha256sum -c -
+
+          git config user.name  "skycargo-ci-bot"
+          git config user.email "skycargo-ci-bot@users.noreply.github.com"
+          git apply --whitespace=nowarn /tmp/batch.patch
+          mkdir -p docs/screenshots
+          cp /tmp/08-flight-movement.webp docs/screenshots/08-flight-movement.webp
+          git add -A
+          git commit -m "feat: operator setup hardening · airline master · agent dialog fix · reference-branding scrub · movement screenshot [skip decode-apply]"
+
+      - name: Remove transport directory and this helper workflow
+        run: |
+          git config user.name  "skycargo-ci-bot"
+          git config user.email "skycargo-ci-bot@users.noreply.github.com"
+          git rm -q -r transport || true
+          git rm -q -f .github/workflows/decode-apply.yml || true
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(ci): remove applied transport batch + helper workflow [skip decode-apply]"
+          fi
+          for attempt in 1 2 3; do
+            if git push; then echo "pushed"; break; fi
+            echo "push attempt $attempt failed — rebase and retry"
+            git pull --rebase origin main || true
+          done

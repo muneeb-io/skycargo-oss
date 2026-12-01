@@ -9,7 +9,7 @@
  *     timezones — the base for the 3-mode time display
  *   · 21 aircraft types A319 → A380, B737 → B747-8 (belly, freighter,
  *     combi) with route-usable payload/volume/ULD-position data
- *   · 500 aircraft (AircraftProfile rows, AP-Bxx registrations)
+ *   · 500 aircraft (AircraftProfile rows, AP-Cxx registrations)
  *   · 84+ schedule directions → 76k+ materialised flights covering
  *     01-Jan-2026 → 31-Dec-2027 (user spec: "31 dec 2027 taq schedule")
  *   · 650 AWBs — exactly 50 per month × 13 months (Jan-2026 → Jan-2027),
@@ -31,7 +31,7 @@ import { PrismaClient } from '@prisma/client'
 import { buildAwbNumber } from '../src/lib/cargo/awb'
 import { calculateChargeableWeight, rateShipment, type RateEntry } from '../src/lib/cargo/rating-engine'
 import { buildFsuMessage, buildFwbMessage, buildFhlMessage } from '../src/lib/cargo/cimp'
-import { bookingRef, discrepancyRef, deliveryRef, claimRef } from '../src/lib/cargo/constants'
+import { bookingRef, discrepancyRef, deliveryRef, claimRef, CARRIER } from '../src/lib/cargo/constants'
 import { localToUtc, tzOffsetMinutes, STATION_TZ } from '../src/lib/cargo/tz'
 
 const db = new PrismaClient()
@@ -422,6 +422,21 @@ async function main() {
     data: AIRPORTS.map((a) => ({ iata: a.iata, name: a.name, city: a.city, country: a.country, timezone: a.tz, zoneCode: a.zone, eCustoms: a.ec })),
   })
   console.log(`  airports: ${AIRPORTS.length} (demo network)`)
+
+  // ---------------- Airlines ----------------
+  // AIRLINE MASTER (Admin → Airlines): the operator's own carrier plus the
+  // interline partners it handles freight for. The 3-digit AWB accounting
+  // prefix (Resolution 600a) of the own carrier matches the seeded AWB stock.
+  // IDEMPOTENT: upserts keyed on the designator — safe on every re-run.
+  const AIRLINES = [
+    { iataCode: CARRIER.code, prefix: '555', name: CARRIER.name, country: 'Pakistan', alliance: 'own fleet', cargo: true, remarks: 'Demo operator · owns AWB stock 555-456xxxx' },
+    { iataCode: 'KX', prefix: '222', name: 'Karavan Air Cargo', country: 'Pakistan', alliance: 'interline partner', cargo: true, remarks: 'Domestic trucking + short-haul feeder' },
+    { iataCode: 'VV', prefix: '777', name: 'Verde Cargo', country: 'UAE', alliance: 'interline partner', cargo: true, remarks: 'Gulf freighter operator' },
+    { iataCode: 'RB', prefix: '888', name: 'Meridian Air', country: 'Germany', alliance: 'block-space partner', cargo: false, remarks: 'EU belly-carrier partner' },
+    { iataCode: 'GT', prefix: '666', name: 'AeroGlobal Cargo', country: 'Singapore', alliance: 'interline partner', cargo: true, remarks: 'Far-East freighter partner' },
+  ]
+  for (const al of AIRLINES) await db.airline.upsert({ where: { iataCode: al.iataCode }, update: {}, create: al })
+  console.log(`  airlines: ${AIRLINES.length} (own carrier + interline partners)`)
   const tzOf = new Map(AIRPORTS.map((a) => [a.iata, a.tz]))
   const tz = (iata: string) => tzOf.get(iata) ?? STATION_TZ[iata] ?? 'UTC'
 
@@ -437,7 +452,7 @@ async function main() {
   const regSeq = (i: number) => {
     const a = String.fromCharCode(65 + Math.floor(i / 26))
     const b = String.fromCharCode(65 + (i % 26))
-    return `AP-B${a}${b}`
+    return `AP-C${a}${b}`
   }
   let regIdx = 0
   LANES.forEach((lane, li) => {
@@ -473,7 +488,7 @@ async function main() {
       }
     }),
   })
-  console.log(`  fleet: ${fleet.length} aircraft (AircraftProfile registrations AP-B**)`)
+  console.log(`  fleet: ${fleet.length} aircraft (AircraftProfile registrations AP-C**)`)
 
   // ---------- ULD fleet ----------
   const uldRows: Array<{ id: string; code: string; type: string; location: string; status: string }> = []

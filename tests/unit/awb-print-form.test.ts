@@ -55,7 +55,7 @@ const BASE = {
   executionDate: '2026-11-03T09:30:00Z',
   executionPlace: 'Karachi',
   shipperSignature: 'M. Aslam',
-  carrierSignature: 'PIA Cargo Counter 4',
+  carrierSignature: 'SQX Cargo Counter 4',
   eAwb: true,
   isDgr: false,
   awbLines: [

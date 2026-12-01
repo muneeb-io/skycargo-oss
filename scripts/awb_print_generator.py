@@ -4,8 +4,8 @@ IATA AWB Print Generator (per user's uploaded 'Air waybill form.doc' layout)
 - Exact replica of the standard IATA master AWB box grid (A4 portrait)
 - Data-driven: awb_data dict -> HTML -> (PDF rendered separately via html2poster.js)
 - AWB number: IATA prefix + 7-digit serial + Mod-7 check digit (Resolution 600a)
-- Sample shipment is built from the REAL PIA SSIM W26 file:
-  PK149 MUX->DMM, Fri 06NOV26, STD 2115 +0500, STA 2315 +0300, A320, Y174 seats
+- Sample shipment is built from the committed SSIM W26 sample file:
+  SQX149 MUX->DMM, Fri 06NOV26, STD 2115 +0500, STA 2315 +0300, A320, Y174 seats
 """
 import json
 
@@ -25,8 +25,8 @@ _awb = awb_number("214", 4917385)  # 4917385 % 7 = 4
 assert _awb == "214-49173854", _awb
 
 # ---------------------------------------------------------------- sample data
-# Flight facts come straight from download/ssim_pia_w26_parsed.json (record seq 000011/000003):
-#   PK149 rot01 2026-11-06, MUX 2115 (+0500) -> DMM 2315 (+0300), A320, F000C000Y174
+# Flight facts come straight from download/ssim_local_w26_parsed.json (record seq 000011/000003):
+#   SQX149 rot01 2026-11-06, MUX 2115 (+0500) -> DMM 2315 (+0300), A320, F000C000Y174
 DATA = {
     "awbNumber": _awb,
     "prefix": "214",
@@ -40,16 +40,16 @@ DATA = {
         "account": "GFT-8891",
     },
     "agent": {
-        "nameCity": "PIA CARGO SERVICES, MULTAN AIRPORT, MULTAN, PAKISTAN",
+        "nameCity": "SKYCARGO CARGO SERVICES, MULTAN AIRPORT, MULTAN, PAKISTAN",
         "iataCode": "2104102",
         "accountNo": "PK-MUX-0047",
     },
-    "accountingInformation": "FULL PREPAID - CASS PK SETTLEMENT. NO CREDIT.",
+    "accountingInformation": "FULL PREPAID - CASS domestic settlement. NO CREDIT.",
     "airportOfDeparture": "MULTAN INTL (MUX)",
     "requestedRouting": "MUX - DMM  NON-STOP",
     "referenceNumber": "SHP-REF TX-2026-1147",
     "optionalShippingInfo": "PICK-UP 05 NOV 2026 1400L. SHIPPER'S PACKING SOUND. CONTACT: CARGO OPS +92-61-478 1200.",
-    "routing": {"to1": "DMM", "by1": "PK", "to2": "", "by2": "", "to3": "", "by3": ""},
+    "routing": {"to1": "DMM", "by1": "KHI", "to2": "", "by2": "", "to3": "", "by3": ""},
     "currency": "PKR",
     "chgsCode": "PP",
     "wtval": "PPD",          # PPD | COLL
@@ -57,8 +57,8 @@ DATA = {
     "declaredValueCarriage": "NVD",
     "declaredValueCustoms": "NVD",
     "airportOfDestination": "DAMMAM INTL (DMM)",
-    "flightDate1": "PK149/06NOV",
-    "flightDate2": "PK149/06NOV26",
+    "flightDate1": "SQX149/06NOV",
+    "flightDate2": "SQX149/06NOV26",
     "amountOfInsurance": "NIL",
     "handlingInformation": "NOTIFY CONSIGNEE ON ARRIVAL - TEL +966-13-834 5577.\nNO DANGEROUS GOODS. NOT RESTRICTED (NOTRG). ALL DOCUMENTS ATTACHED.",
     "sci": "",
@@ -99,7 +99,7 @@ DATA = {
     "totalCollectCharges": "",
     "executedOn": "05 NOV 2026",
     "executedAt": "MULTAN, PAKISTAN",
-    "flightFacts": "PK149 rot01 06NOV26 MUX 2115L(+0500) -> DMM 2315L(+0300) A320 (SSIM W26, ref 10022650)",
+    "flightFacts": "SQX149 rot01 06NOV26 MUX 2115L(+0500) -> DMM 2315L(+0300) A320 (SSIM W26, ref 10022650)",
 }
 
 # arithmetic self-check

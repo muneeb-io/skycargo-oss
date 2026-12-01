@@ -15,7 +15,7 @@ export const runtime = 'nodejs'
 /**
  * AHM 780 · AIRCRAFT MOVEMENT MESSAGE integration for Flight Movement.
  *
- * GET /api/flight-movement/mvt?flightId=...[&registration=AP-BID]
+ * GET /api/flight-movement/mvt?flightId=...[&registration=AP-CID]
  *   → flight movement data + outbound MVT texts (departure / arrival /
  *     delay) built element-exact from the stored actuals.
  *

@@ -12,7 +12,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Switch } from '@/components/ui/switch'
 import { useToast } from '@/hooks/use-toast'
-import { Plus, RefreshCw, Users, Ban, Handshake, ShieldCheck, LockKeyhole, Eye, Globe2, UserPlus, Route, Pencil, KeyRound, MapPin } from 'lucide-react'
+import { Plus, RefreshCw, Users, Ban, Handshake, ShieldCheck, LockKeyhole, Eye, Globe2, UserPlus, Route, Pencil, KeyRound, MapPin, Plane } from 'lucide-react'
 import { TagBadge } from './shared'
 import { fmtDate, api, type DemoUser } from './client-api'
 import { can, RBAC, PROTOCOL_MODES } from '@/lib/cargo/constants'
@@ -53,6 +53,9 @@ interface Allotment { id: string; participant: { code: string; name: string }; f
 interface AirportRow { iata: string; name: string; city: string; country: string; timezone: string; zoneCode: string | null; eCustoms: boolean }
 interface ZoneRow { code: string; name: string }
 
+// Airline master (Admin → Airlines · user spec: "airlines add krny ka option bhi nai hy")
+interface AirlineRow { id: string; iataCode: string; prefix: string; name: string; country: string; alliance: string | null; cargo: boolean; active: boolean; remarks: string | null }
+
 export function Admin({ user, refreshToken, onChanged }: { user: DemoUser; refreshToken: number; onChanged: () => void }) {
   const { toast } = useToast()
   // SECURITY FIX (QA-R1): admin actions are permission-gated, not just hidden -
@@ -63,12 +66,14 @@ export function Admin({ user, refreshToken, onChanged }: { user: DemoUser; refre
   const mayManageAllotments = may('allotment.create')
   const mayManageUsers = may('user.manage') // ADMIN-only · same gate as POST /api/users
   const mayManageAirports = may('master.manage') // ADMIN-only · airport master data
+  const mayManageAirlines = may('master.manage') // ADMIN-only · airline master data
   const [tab, setTab] = useState('participants')
   const [participants, setParticipants] = useState<Participant[]>([])
   const [users, setUsers] = useState<UserRow[]>([])
   const [embargoes, setEmbargoes] = useState<Embargo[]>([])
   const [allotments, setAllotments] = useState<Allotment[]>([])
   const [airports, setAirports] = useState<AirportRow[]>([])
+  const [airlines, setAirlines] = useState<AirlineRow[]>([])
   const [zones, setZones] = useState<ZoneRow[]>([])
   const [locks, setLocks] = useState<ActiveLockRow[]>([])
   const [busy, setBusy] = useState(false)
@@ -78,6 +83,12 @@ export function Admin({ user, refreshToken, onChanged }: { user: DemoUser; refre
   const [editingAp, setEditingAp] = useState<AirportRow | null>(null)
   const emptyApForm = { iata: '', name: '', city: '', country: '', timezone: 'UTC', zoneCode: '', eCustoms: false }
   const [apForm, setApForm] = useState(emptyApForm)
+
+  // airline add/edit dialog state (dual-mode, same pattern as airports)
+  const [alOpen, setAlOpen] = useState(false)
+  const [editingAl, setEditingAl] = useState<AirlineRow | null>(null)
+  const emptyAlForm = { iataCode: '', prefix: '', name: '', country: '', alliance: '', cargo: true, active: true, remarks: '' }
+  const [alForm, setAlForm] = useState(emptyAlForm)
 
   // protocol setting (Admin → Protocol · backend outbound C-IMP vs ONE Record)
   const [protocolMode, setProtocolMode] = useState<string>('CIMP')
@@ -120,7 +131,7 @@ export function Admin({ user, refreshToken, onChanged }: { user: DemoUser; refre
 
   const load = useCallback(async () => {
     try {
-      const [p, u, e, a, l, s, sync, ap, zn] = await Promise.all([
+      const [p, u, e, a, l, s, sync, ap, zn, al] = await Promise.all([
         api<{ participants: Participant[] }>('/api/participants'),
         api<{ users: UserRow[] }>('/api/users'),
         api<{ embargoes: Embargo[] }>('/api/embargoes'),
@@ -131,6 +142,7 @@ export function Admin({ user, refreshToken, onChanged }: { user: DemoUser; refre
         api<{ autoSync: AutoSyncCfg }>('/api/onerecord/auto-sync').catch(() => null),
         api<{ airports: AirportRow[] }>('/api/airports'),
         api<{ zones: ZoneRow[] }>('/api/edi/zones').catch(() => ({ zones: [] as ZoneRow[] })),
+        api<{ airlines: AirlineRow[] }>('/api/airlines').catch(() => ({ airlines: [] as AirlineRow[] })),
       ])
       setParticipants(p.participants)
       setUsers(u.users)
@@ -138,6 +150,7 @@ export function Admin({ user, refreshToken, onChanged }: { user: DemoUser; refre
       setAllotments(a.allotments)
       setAirports(ap.airports)
       setZones(zn.zones)
+      setAirlines(al.airlines)
       setLocks(l.locks)
       setProtocolMode(s.settings.protocol_mode)
       setProtocolEffect(s.settings.effect)
@@ -259,6 +272,52 @@ export function Admin({ user, refreshToken, onChanged }: { user: DemoUser; refre
       setApOpen(false)
       setEditingAp(null)
       setApForm(emptyApForm)
+      load()
+      onChanged()
+    } catch (e) {
+      toast({ title: 'Failed', description: (e as Error).message, variant: 'destructive' })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const openEditAirline = (al: AirlineRow) => {
+    setEditingAl(al)
+    setAlForm({ iataCode: al.iataCode, prefix: al.prefix, name: al.name, country: al.country, alliance: al.alliance ?? '', cargo: al.cargo, active: al.active, remarks: al.remarks ?? '' })
+    setAlOpen(true)
+  }
+
+  /** Create OR update an airline (Admin → Airlines).
+   *  POST /api/airlines + PATCH both re-check master.manage server-side.
+   *  The 2-letter designator is immutable after creation (same rule as
+   *  airport codes) — AWB prefixes and flight references use it. */
+  const saveAirline = async () => {
+    setBusy(true)
+    try {
+      const payload = {
+        iataCode: alForm.iataCode.toUpperCase().trim(),
+        prefix: alForm.prefix.trim(),
+        name: alForm.name,
+        country: alForm.country,
+        alliance: alForm.alliance || null,
+        cargo: alForm.cargo,
+        active: alForm.active,
+        remarks: alForm.remarks || null,
+      }
+      if (editingAl) {
+        const { iataCode: _ignored, ...patchable } = payload
+        void _ignored
+        await api('/api/airlines', { method: 'PATCH', body: { ...patchable, iataCode: editingAl.iataCode }, user })
+      } else {
+        await api('/api/airlines', { method: 'POST', body: payload, user })
+      }
+      toast({
+        title: editingAl ? 'Airline updated' : 'Airline added',
+        description: `${payload.iataCode} · prefix ${payload.prefix} · ${payload.name}`,
+      })
+      setAlOpen(false)
+      setEditingAl(null)
+      setAlForm(emptyAlForm)
       load()
       onChanged()
     } catch (e) {
@@ -438,6 +497,7 @@ export function Admin({ user, refreshToken, onChanged }: { user: DemoUser; refre
         <TabsList>
           <TabsTrigger value="participants"><Users className="h-3.5 w-3.5 mr-1" /> Participants</TabsTrigger>
           <TabsTrigger value="airports"><MapPin className="h-3.5 w-3.5 mr-1" /> Airports</TabsTrigger>
+          <TabsTrigger value="airlines"><Plane className="h-3.5 w-3.5 mr-1" /> Airlines</TabsTrigger>
           <TabsTrigger value="users"><ShieldCheck className="h-3.5 w-3.5 mr-1" /> Users & RBAC</TabsTrigger>
           <TabsTrigger value="duties"><KeyRound className="h-3.5 w-3.5 mr-1" /> Duty Codes</TabsTrigger>
           <TabsTrigger value="protocol"><Globe2 className="h-3.5 w-3.5 mr-1" /> Protocol</TabsTrigger>
@@ -721,6 +781,96 @@ export function Admin({ user, refreshToken, onChanged }: { user: DemoUser; refre
                 ))}
                 {airports.length === 0 && (
                   <TableRow><TableCell colSpan={7} className="py-6 text-center text-xs text-muted-foreground">No airports loaded yet.</TableCell></TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      </TabsContent>
+
+      {/* ---- AIRLINES (user spec: "airlines add krny ka option bhi nai hy") ----
+          Carrier master: 2-letter designator + 3-digit AWB accounting prefix
+          (Resolution 600a) + country + alliance/cargo flags. The operator's
+          own carrier (SQX · 555) sits here alongside interline partners. */}
+      <TabsContent value="airlines" className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="max-w-2xl text-xs leading-relaxed text-muted-foreground">
+            Airline master · carriers the operator interlines with. The 3-digit
+            AWB prefix (IATA Resolution 600a) drives the cargo accounting number
+            block; the 2-letter designator labels flights and messages.
+          </p>
+          {mayManageAirlines ? (
+            <Dialog open={alOpen} onOpenChange={(o) => { setAlOpen(o); if (!o) setEditingAl(null) }}>
+              <DialogTrigger asChild><Button><Plus className="h-4 w-4 mr-1" /> Add Airline</Button></DialogTrigger>
+              <DialogContent className="w-[calc(100vw-2rem)] sm:max-w-2xl">
+                <DialogHeader><DialogTitle>{editingAl ? `Edit airline ${editingAl.iataCode}` : 'Add airline'}</DialogTitle></DialogHeader>
+                <div className="grid grid-cols-2 gap-3">
+                  <HelpField label="Airline code" rule={(v) => (/^[A-Za-z0-9]{2}$/.test(v) ? { ok: true } : { ok: false, msg: 'exactly 2 letters/digits' })} mono upper maxLength={2} value={alForm.iataCode} onChange={(v) => setAlForm({ ...alForm, iataCode: v })} placeholder="SQX" hint={editingAl ? 'Immutable · flights + messages reference it' : '2-letter IATA designator'} />
+                  <HelpField label="AWB prefix" rule={(v) => (/^\d{3}$/.test(v) ? { ok: true } : { ok: false, msg: 'exactly 3 digits' })} mono inputMode="numeric" maxLength={3} value={alForm.prefix} onChange={(v) => setAlForm({ ...alForm, prefix: v.replace(/\D/g, '') })} placeholder="555" hint="IATA Resolution 600a · cargo accounting prefix" />
+                  <div className="space-y-1.5"><Label>Name *</Label><Input value={alForm.name} onChange={(e) => setAlForm({ ...alForm, name: e.target.value })} placeholder="SkyCargo Express" /></div>
+                  <div className="space-y-1.5"><Label>Country *</Label><Input value={alForm.country} onChange={(e) => setAlForm({ ...alForm, country: e.target.value })} placeholder="Pakistan" /></div>
+                  <div className="space-y-1.5"><Label>Alliance / partnership</Label><Input value={alForm.alliance} onChange={(e) => setAlForm({ ...alForm, alliance: e.target.value })} placeholder="e.g. interline partner" /></div>
+                  <div className="space-y-1.5"><Label>Remarks</Label><Input value={alForm.remarks} onChange={(e) => setAlForm({ ...alForm, remarks: e.target.value })} placeholder="optional note" /></div>
+                  <div className="flex items-center gap-2">
+                    <Switch checked={alForm.cargo} onCheckedChange={(v) => setAlForm({ ...alForm, cargo: v })} aria-label="Operates cargo" />
+                    <Label className="cursor-pointer">Operates cargo</Label>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Switch checked={alForm.active} onCheckedChange={(v) => setAlForm({ ...alForm, active: v })} aria-label="Active" />
+                    <Label className="cursor-pointer">Active</Label>
+                  </div>
+                </div>
+                <DialogFooter>
+                  <Button variant="outline" onClick={() => setAlOpen(false)}>Cancel</Button>
+                  <Button
+                    onClick={saveAirline}
+                    disabled={busy || alForm.name.length < 3 || alForm.country.length < 3 || !/^\d{3}$/.test(alForm.prefix) || (!editingAl && !/^[A-Za-z0-9]{2}$/.test(alForm.iataCode))}
+                  >
+                    {editingAl ? 'Save changes' : 'Add airline'}
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          ) : (
+            <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground"><Eye className="h-3.5 w-3.5" /> Read-only · master.manage (ADMIN) required to add airlines</span>
+          )}
+        </div>
+        <Card>
+          <CardContent className="p-0">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Code</TableHead>
+                  <TableHead>AWB prefix</TableHead>
+                  <TableHead>Name</TableHead>
+                  <TableHead>Country</TableHead>
+                  <TableHead>Alliance</TableHead>
+                  <TableHead>Cargo</TableHead>
+                  <TableHead>Status</TableHead>
+                  {mayManageAirlines && <TableHead className="text-right">Edit</TableHead>}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {airlines.map((al) => (
+                  <TableRow key={al.id}>
+                    <TableCell className="font-mono font-bold">{al.iataCode}</TableCell>
+                    <TableCell className="font-mono text-xs">{al.prefix}</TableCell>
+                    <TableCell className="text-xs">{al.name}</TableCell>
+                    <TableCell className="text-xs">{al.country}</TableCell>
+                    <TableCell className="text-xs">{al.alliance ?? <span className="text-muted-foreground">—</span>}</TableCell>
+                    <TableCell>{al.cargo ? <TagBadge label="CARGO" text="yes" /> : <span className="text-xs text-muted-foreground">no</span>}</TableCell>
+                    <TableCell>{al.active ? <TagBadge label="ACTIVE" text="yes" /> : <TagBadge label="INACTIVE" text="no" />}</TableCell>
+                    {mayManageAirlines && (
+                      <TableCell className="text-right">
+                        <Button variant="ghost" size="sm" className="h-7 px-2" onClick={() => openEditAirline(al)} title={`Edit ${al.iataCode}`}>
+                          <Pencil className="h-3 w-3" />
+                        </Button>
+                      </TableCell>
+                    )}
+                  </TableRow>
+                ))}
+                {airlines.length === 0 && (
+                  <TableRow><TableCell colSpan={8} className="py-6 text-center text-xs text-muted-foreground">No airlines loaded yet · add the first carrier above.</TableCell></TableRow>
                 )}
               </TableBody>
             </Table>

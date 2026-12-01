@@ -106,7 +106,7 @@ describe('IGOM turnaround phases', () => {
     expect(Object.keys(ICAO_PHONETIC_ALPHABET).length).toBe(26)
     expect(ICAO_PHONETIC_ALPHABET.A).toBe('ALFA')
     expect(Object.keys(ICAO_NUMBER_PRONUNCIATION).length).toBe(10)
-    expect(phoneticReadback('PK149')).toBe('PAPA KILO WUN FOW-ER NIN-ER')
+    expect(phoneticReadback('SQX149')).toBe('SIERRA QUEBEC XRAY WUN FOW-ER NIN-ER')
     expect(phoneticReadback('')).toBe('')
   })
 

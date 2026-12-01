@@ -463,7 +463,7 @@ function kindOr(current: MvtMessageKind, next: MvtMessageKind): MvtMessageKind {
 // ------------------------------------------------------------
 
 export interface MvtLegBase {
-  airline: string // "PK"
+  airline: string // "SQX"
   flightNo: string // "149"
   suffix?: string
   /** scheduled UTC date of departure out of origin (1-31) — element 2.3 */

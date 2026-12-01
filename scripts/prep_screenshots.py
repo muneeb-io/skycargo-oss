@@ -7,7 +7,8 @@ from PIL import Image
 DL = '/home/z/my-project/download'
 PKG = os.path.join(DL, 'repo-update')
 SHOTS = ['01-login.png', '02-dashboard.png', '03-full-awb.png', '04-flights.png',
-         '05-live-tracking.png', '06-reports.png', '07-awb-iata600a.png']
+         '05-live-tracking.png', '06-reports.png', '07-awb-iata600a.png',
+         '08-flight-movement.png']
 
 # ---- 1. patch reconnecting badge on tracking shot ----
 p = os.path.join(DL, '05-live-tracking.png')
