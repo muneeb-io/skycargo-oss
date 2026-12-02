@@ -36,7 +36,7 @@ const BASE = {
   accountingInformation: 'CASS — AGENT 21412345',
   routingTo1: 'LHE', routingBy1: 'PK', routingTo2: 'LHR', routingBy2: 'PK',
   routingAirportOfDest: 'LHR',
-  issuingCarrierName: 'Pakistan Intl. Cargo (demo)',
+  issuingCarrierName: 'SkyCargo Intl. Cargo (demo)',
   issuingCarrierAddress: 'Jinnah Intl Airport, Karachi',
   declaredValueCarriage: 0,
   declaredValueCustoms: 0,
@@ -50,12 +50,12 @@ const BASE = {
   pieces: 24,
   grossWeightKg: 811.5,
   chargeableWeightKg: 811.5,
-  awbFlightNo: 'PK711',
+  awbFlightNo: 'SQX711',
   awbFlightDate: '2026-11-05T10:00:00Z',
   executionDate: '2026-11-03T09:30:00Z',
   executionPlace: 'Karachi',
   shipperSignature: 'M. Aslam',
-  carrierSignature: 'PIA Cargo Counter 4',
+  carrierSignature: 'SQX Cargo Counter 4',
   eAwb: true,
   isDgr: false,
   awbLines: [
@@ -76,7 +76,7 @@ describe('Standard AWB print form — layout contract (user document)', () => {
     expect(html).toContain('(Air Consignment note)')
     expect(html).toContain('issued by')
     expect(html).toContain('Copies 1, 2 and 3 of this Air Waybill are originals and have the same validity')
-    expect(html).toContain('Pakistan Intl. Cargo (demo)')
+    expect(html).toContain('SkyCargo Intl. Cargo (demo)')
   })
 
   test('shipper / consignee / agent / accounting boxes with paper labels', () => {
@@ -118,7 +118,7 @@ describe('Standard AWB print form — layout contract (user document)', () => {
     expect(html).toContain('Amount of Insurance')
     expect(html).toContain('NIL')
     expect(html).toContain('INSURANCE')
-    expect(html).toContain('PK711/05NOV26')
+    expect(html).toContain('SQX711/05NOV26')
   })
 
   test('handling information + USA export notice', () => {
