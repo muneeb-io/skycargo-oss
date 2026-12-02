@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # ============================================================
 # Parse "All user duty code user rights.xlsx" (Champ Cargospot
-# catalog) into prisma/data/duty-codes.json for the ACMS seeder.
+# catalog) into prisma/data/duty-codes.partN.json shards for the ACMS seeder.
 #
 # Columns: Code | Name | Parent Son | For User | Remarks
 # Classification follows the Admin Guide prefix semantics:
@@ -19,7 +19,8 @@ except ImportError:
     sys.exit("openpyxl missing: pip install openpyxl")
 
 SRC = Path("./upload/All user duty code user rights.xlsx")
-OUT = Path("./prisma/data/duty-codes.json")
+OUT_DIR = Path("./prisma/data")
+TARGET = 60_000  # bytes per shard — keeps each file contents-API friendly
 
 CODE_RE = re.compile(r"^[A-Za-z0-9_.*-]{1,40}$")
 
@@ -75,12 +76,26 @@ def main():
                 "remarks": remarks,
                 "source": "IMPORT",
             })
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps({"codes": codes}, ensure_ascii=False, indent=1))
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    shards, cur, size = [], [], 0
+    for entry in codes:
+        entry_len = len(json.dumps(entry, ensure_ascii=False, indent=1)) + 2
+        if cur and size + entry_len > TARGET:
+            shards.append(cur)
+            cur, size = [], 0
+        cur.append(entry)
+        size += entry_len
+    if cur:
+        shards.append(cur)
+    parts = []
+    for i, shard in enumerate(shards, 1):
+        part = OUT_DIR / f"duty-codes.part{i}.json"
+        part.write_text(json.dumps({"codes": shard}, ensure_ascii=False, indent=1) + "\n")
+        parts.append(part)
     kinds = {}
     for c in codes:
         kinds[c["kind"]] = kinds.get(c["kind"], 0) + 1
-    print(f"imported {len(codes)} duty codes -> {OUT}")
+    print(f"imported {len(codes)} duty codes -> {', '.join(p.name for p in parts)}")
     print("by kind:", kinds)
     print("superOnly:", sum(1 for c in codes if c["superOnly"]))
 

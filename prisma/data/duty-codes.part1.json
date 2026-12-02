@@ -1,0 +1,3001 @@
+{
+ "codes": [
+  {
+   "code": "*AGENT_",
+   "name": "Polar allow change of customer data",
+   "kind": "CLIENT",
+   "clientTag": "AGENT",
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "*ARRIVAL_INS",
+   "name": "Alaska: Allow insert of arrival record",
+   "kind": "CLIENT",
+   "clientTag": "ARRIVAL",
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "*AWB_CHG_SHP_",
+   "name": "Alaska. Allow change of shipper for departed AWB",
+   "kind": "CLIENT",
+   "clientTag": "AWB",
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "*AWB_RATE_BUY_",
+   "name": "Etihad",
+   "kind": "CLIENT",
+   "clientTag": "AWB",
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "*AWB_RATE_CHG_",
+   "name": "Etihad specific duty. Allow change of the AWB rates and cost.",
+   "kind": "CLIENT",
+   "clientTag": "AWB",
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "*AWB_SAME_NBR_",
+   "name": "Allow create of another AWB with same serial number",
+   "kind": "CLIENT",
+   "clientTag": "AWB",
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "*BID_PRICE_OVER",
+   "name": "Allow to override CargoMAX bid price",
+   "kind": "CLIENT",
+   "clientTag": "BID",
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "*BOOK_INV_AWB_",
+   "name": "Allow edit Booking that was already invoiced - Etihad specific",
+   "kind": "CLIENT",
+   "clientTag": "BOOK",
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "*DIR",
+   "name": "Softair internal: Emulate a client (code -> crystal dir)",
+   "kind": "CLIENT",
+   "clientTag": "DIR",
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "*EDIT_AS_ACCT_",
+   "name": "Allow edit of AS Account #",
+   "kind": "CLIENT",
+   "clientTag": "EDIT",
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "*IMP_ACC_ENABLE",
+   "name": "Swissport - enable import Acceptance action fields",
+   "kind": "CLIENT",
+   "clientTag": "IMP",
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "*POLL_FFR",
+   "name": "Poll for FFRs. The permit is how often (in minutes)",
+   "kind": "CLIENT",
+   "clientTag": "POLL",
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "*POLL_FFR*",
+   "name": "Poll for FFRs with station code. The permit is how often (in minutes)",
+   "kind": "CLIENT",
+   "clientTag": "POLL",
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "*QUEUE1",
+   "name": "TEST",
+   "kind": "CLIENT",
+   "clientTag": "QUEUE1",
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "*QUEUE_AVI",
+   "name": "AVI Queue Access only",
+   "kind": "CLIENT",
+   "clientTag": "QUEUE",
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "*QUEUE_AWB_ACC",
+   "name": "Q",
+   "kind": "CLIENT",
+   "clientTag": "QUEUE",
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "*REP_SFS",
+   "name": "Special SFS for reports",
+   "kind": "CLIENT",
+   "clientTag": "REP",
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "*SHOW_AGENT_",
+   "name": "Show the Agent (for Alaska Airlines)",
+   "kind": "CLIENT",
+   "clientTag": "SHOW",
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "*SHOW_IATA_LINE",
+   "name": "Show the IATA line for A.D. For A.D. it is hidden.",
+   "kind": "CLIENT",
+   "clientTag": "SHOW",
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "*TESTER_",
+   "name": "Tester",
+   "kind": "CLIENT",
+   "clientTag": "TESTER",
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".ACCEPT",
+   "name": "Access to Cargo Acceptance Screen",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".ACCEPTANCE",
+   "name": "PK acceptance team",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".ACCOUNTING",
+   "name": "Accounting",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".ACCOUNTING1",
+   "name": "Accounting",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".ACCOUNTING2",
+   "name": "Accounting",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": "General Invoice Screens.  Permit 0: Read Only.  Permit 1: Cannot make a CCA.  Permit 8: Allow change of invoice number and show accounting flag.",
+   "source": "IMPORT"
+  },
+  {
+   "code": ".ACCOUNT_CHANGE",
+   "name": "Can create, repeat and delete accounting runs but not delete.",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".ACCOUNT_PAYMENT",
+   "name": "Payment Accounting",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".ACCOUNT_VIEWREP",
+   "name": "View reports within the accounting run screen but not make changes",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".ADMIN",
+   "name": "Admin",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".AGENT",
+   "name": "forwarder",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".AGENTGENERAL",
+   "name": "Duty codes for sales agent",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".ALT_F7_CHANGE",
+   "name": "ALT_F7_CHANGE",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".ALT_F7_LOOK",
+   "name": "ALT_F7_LOOK",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".ARRIVAL",
+   "name": "Arrival",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".AUDITEXP",
+   "name": "For export team",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".AUDITOR",
+   "name": "Auditor",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".AUTOMATION",
+   "name": "For automation staff only",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".AWB_ADM",
+   "name": "Supervisor functions for Export and Import",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".AWB_ALL",
+   "name": "AWB Access for Manifestation",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".AWB_ALL_VIEW",
+   "name": "AWB view for Manifestation",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".AWB_TEST",
+   "name": "A",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".AWB_VIEW",
+   "name": "AWB Program for View Only",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".BOOK",
+   "name": "Booking",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".BOOKAUDIT",
+   "name": "Booking",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".BOOKING",
+   "name": "Booking",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".BOOKING1",
+   "name": "Create Ship/Cnee, Full AWB IATA/Sell Rates",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".BOOKINGCTM",
+   "name": "ONLY FOR MANAGERS",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".BOOKINGDIV",
+   "name": "Booking",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".BOOKINGFIN",
+   "name": "Booking",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".BOOKINGGSA",
+   "name": "Booking",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".BOOKING_VIEW",
+   "name": "Create Ship/Cnee, Full AWB IATA/Sell Rates",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".CASSUSERS",
+   "name": "Cass Users",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".CASS_RUN",
+   "name": "Allow users to run CASS file",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".COST",
+   "name": "Cost department of SFS",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".CRC",
+   "name": "CRC rates",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".CRC_VIEW",
+   "name": "CRC rates",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".CUSTOMS",
+   "name": "Customs sign in",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".CUSTOM_EXP",
+   "name": "Customs Export",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".CUSTOM_IMP",
+   "name": "Customs Import",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".DELIVERY",
+   "name": "Delivery",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".DGR",
+   "name": "DGR",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".DHL",
+   "name": "Fghfhg",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".DIR",
+   "name": "Dir",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".DIVISION",
+   "name": "Cargo division",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".DIVISION1",
+   "name": "Cargo division",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".DIVISION_VIEW",
+   "name": "Cargo division",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".D_CGO_ALL",
+   "name": "Domectic Duty codes for Operational Staff",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".D_CGO_KHI",
+   "name": "Domectic Duty codes for Operational Staff",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".D_FIN_ALL",
+   "name": "Domectic Duty codes for Cash Collection and station sales close",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".D_FIN_KHI",
+   "name": "Domectic Duty codes for Cash Collection and station sales close",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".D_SEC",
+   "name": "Domestic Shipment screening update",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".EAGENT",
+   "name": "forwarder",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".EXPORT",
+   "name": "For export team",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".EXPORTDIV",
+   "name": "For export team",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".EXPORT_DOCU",
+   "name": "Export and documentation",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".EXPORT_VIEW",
+   "name": "For export team",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".FBLSPACE",
+   "name": "Flight Control setting for Space Control",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".FORAUDIT",
+   "name": "Cargo division",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".FULLAWB",
+   "name": "Full awb",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".HEADOFF",
+   "name": "Head office Rights",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".HO",
+   "name": "FOR FBL",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".IBOIBR",
+   "name": "After DLV CCA Import",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".IMPORT",
+   "name": "Import",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": "Import AWB Screen.  Permit 2: Allow to create CCA. Allow to change the Import Cargo Acceptance status manually. Show the Prints button.  Permit 3: Show the Payment button (depend on user). Pemit 8: Allow manual change of the invoice #. Show the accounting flag.  Permit 9:  Allow to override the freight original amount. Allow to correct without CCA. Allow delete also if proc. by accounting.",
+   "source": "IMPORT"
+  },
+  {
+   "code": ".IMPORT1",
+   "name": "Import",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": "Permit 0: View only.  Permit 1: Enable to work.  Permit 2: Allow to do manifest on departed flight. Allow offload on departed flight. Allow edit of departed flight. Allow \"set departed\" again on departed flight. Allow to change the Cargo Acceptance status manually  (for Alaska ot is permit 6)  Permit 3: Send Irregularity to all AWBs.  Permit 5: Allow delete of non-empty ULD.  Permit 7: When query with flight number, show also other stations flights. In case of \"Invoice by Office\", do not limit the query to the current office carriers.  Permit 8: Allow assign of Landside ULD. Allow delete of flight without general invoice.  Permit 9: Allow delete of any flight.",
+   "source": "IMPORT"
+  },
+  {
+   "code": ".IMPORT_1",
+   "name": "Import",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": "Import AWB Screen.  Permit 2: Allow to create CCA. Allow to change the Import Cargo Acceptance status manually. Show the Prints button.  Permit 3: Show the Payment button (depend on user). Pemit 8: Allow manual change of the invoice #. Show the accounting flag.  Permit 9:  Allow to override the freight original amount. Allow to correct without CCA. Allow delete also if proc. by accounting.",
+   "source": "IMPORT"
+  },
+  {
+   "code": ".IMPORT_DELIVERY",
+   "name": "Import",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": "Import AWB Screen.  Permit 2: Allow to create CCA. Allow to change the Import Cargo Acceptance status manually. Show the Prints button.  Permit 3: Show the Payment button (depend on user). Pemit 8: Allow manual change of the invoice #. Show the accounting flag.  Permit 9:  Allow to override the freight original amount. Allow to correct without CCA. Allow delete also if proc. by accounting.",
+   "source": "IMPORT"
+  },
+  {
+   "code": ".IMPORT_VIEW",
+   "name": "Import",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": "Import AWB Screen.  Permit 2: Allow to create CCA. Allow to change the Import Cargo Acceptance status manually. Show the Prints button.  Permit 3: Show the Payment button (depend on user). Pemit 8: Allow manual change of the invoice #. Show the accounting flag.  Permit 9:  Allow to override the freight original amount. Allow to correct without CCA. Allow delete also if proc. by accounting.",
+   "source": "IMPORT"
+  },
+  {
+   "code": ".LEISURECARGO",
+   "name": "LEISURE CARGO",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".LEISURECARGO3",
+   "name": "LEISURE CARGO",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".LEVEL1",
+   "name": "Booking",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".LEVEL2",
+   "name": "Booking",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".LHESPO",
+   "name": "FOR SPOR LHE",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".LOCAL",
+   "name": "LOCAL ADMIN",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".LOG",
+   "name": "Logs and debug",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".MANAGER",
+   "name": "Manager",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".NEWBOOK",
+   "name": "New booking for EY",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".OTHCA",
+   "name": "OTHER CARRIER CODE",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".OTHERSTATION",
+   "name": "Other stations Booking",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".PARTICIPANTS",
+   "name": "_participant",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".PARTTICIPANT",
+   "name": "Participant edit",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".PICKUP",
+   "name": "Delivery pickup",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".PKSALES_MGR",
+   "name": "Duty codes for Pakistan Sales Manager for Cargo Portal Implementation",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".PKSALES_SPO",
+   "name": "Duty codes for Pakistan Sales team for Cargo Portal Implementation",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".PK_IMP",
+   "name": "Domestic import team",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".POLL",
+   "name": "Poll",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".PRICE",
+   "name": "CAPTURE PRICES",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".PRICING",
+   "name": "Pricing view only",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".RESAGENT",
+   "name": "RESERVATION AGENT (BOOKING OWN STATION ONLY)",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".RMBOOKING",
+   "name": "Booking",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".RUHFM",
+   "name": "For RUH FM",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".SALES",
+   "name": "sales",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".SALESMGR",
+   "name": "Adhoc rights",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".SCH_CONF_ACCESS",
+   "name": "Scheduler Config Access",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".SIMM",
+   "name": "TEST FOR SIMM DUTY CODE",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".SPA",
+   "name": "SPA",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".SPACE",
+   "name": "Duty codes of space control",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".SPO",
+   "name": "Verification staff",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".SPO1",
+   "name": "Sr. sales promotion officer",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".STATION",
+   "name": "For softair",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".STOCK",
+   "name": "Station stock by finance",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".STOCKFIN",
+   "name": "Station Finance",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".STOCKJFK",
+   "name": "stock only for JFK",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".STOCKTEST",
+   "name": "Stocktest",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".TEST",
+   "name": "Test",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".TEST1",
+   "name": "A",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".TESTACCEPT",
+   "name": "Test accept",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".TESTFLIGHT",
+   "name": "Not allowed to add but only edit flight",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".TESTGWA",
+   "name": "Booking",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".TESTJL",
+   "name": "Jl",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".TESTSS",
+   "name": "SABEEN TEST",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".UKEURFIN",
+   "name": "UKEURFIN",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".UKEURSPO",
+   "name": "UKEURSPO",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".ULD",
+   "name": "ULD control basic",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".UREURSPO",
+   "name": "UKEURSPO",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".VERIFY",
+   "name": "Verify",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".VIEW",
+   "name": "Test",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": ".VIEW_AWB",
+   "name": "View AWBs and Flights",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "._FULL_AWB",
+   "name": "Finance",
+   "kind": "GROUP",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "ACCEPTMOREWGT_",
+   "name": "Allow to accept more Pieces/Weight than AWB",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "ACCEPT_BLOCK_TRF",
+   "name": "Do not allow edit of transit AWB in the Acceptance screen",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "ACCEPT_PRODUCT",
+   "name": "Enable change the product in the acceptance screen",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "ACC_CC_OVERRIDE",
+   "name": "Charges collect override during Accept",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "ACC_HIDE_VOLUME",
+   "name": "Disable the volume fields in the Cargo Acceptance screen",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "ADD_SERVICES",
+   "name": "Allow open of Add.Services from flight screen without Gen.Inv",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "ADD_TRANS_",
+   "name": "Allow to use the Add button in the Transshipment screen",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "ADHOC_AFTER_DEP_",
+   "name": "To allow create or update to adhoc rate after at least 1 segment has departed.",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "ADHOC_AFT_CUTOF_",
+   "name": "After BPE Cut-off",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "ADHOC_DEP_",
+   "name": "Before BPE Cut-off",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "ADHOC_NO_DIVERT_",
+   "name": "Override redirection to the Booking screen",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "ADHOC_VERIFY_",
+   "name": "Allow to verify the Adhoc Price",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "ADMIN_",
+   "name": "Administrator",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "ADVANCED_SETTING",
+   "name": "Allow user to access Revenue Accounting - Advanced Setting screen",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "AGT_STOCK_MGR_",
+   "name": "Allows access to Stock Auto Replenishment Management",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "AIRCRAFT_TYPE_",
+   "name": "Allow change of Aircraft Types",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "AIRPORT_",
+   "name": "Allow change of the Airports",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "AIRPORT_MILES_",
+   "name": "Allow change of the Airport Miles",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "AIRPORT_US_TAX_",
+   "name": "Allow edit",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "ALLOT_OVERRULE",
+   "name": "AllotOverrrule",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "ALLOW_ERR_ROUTE_",
+   "name": "Allow continue also when imconsistent routing",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "ALL_STATION_",
+   "name": "All the Stations",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "ALL_STN_NOSWITCH",
+   "name": "All Station No Switch",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "ALL_VIEW",
+   "name": "Allow view of all screens",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "ALT_F7_",
+   "name": "Allow Alt-F7",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "ARCHIVING_DATA",
+   "name": "Archiving Data",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "AREA_",
+   "name": "Allow change of the Areas (sales_region)",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "ARRIVAL_DEST_",
+   "name": "Allow change of dest for HAWB in the Arrival screen",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "ARR_CNEE_NO_CHG_",
+   "name": "Do not allow change of consignee in arrival/delivery screen",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "ARR_SHIP_NO_CHG_",
+   "name": "Do not allow change of shipper in arrival/delivery screen",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "ASN_CLOSED",
+   "name": "Asssigned and Closed for reservation",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "AUTOKK_CONFIG",
+   "name": "Allows inserting of auto-kk limits",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "AWB_AGENT_MAND",
+   "name": "Agent code mandatory for all screens",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "AWB_ASK_DEL_PRC_",
+   "name": "When the AWB Price Tab doesn't match the AWB",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "AWB_BUY_NO_CHG_",
+   "name": "Do not allow to change the AWB Price Tab buy fields manually",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "AWB_BY_AGENT_",
+   "name": "Awb by billing agent",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "AWB_BY_STATION_",
+   "name": "Limit Full AWB view by export station",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "AWB_DEP_DATE_",
+   "name": "Allow change of the AWB departure date",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "AWB_IRR_CLAIM_",
+   "name": "Allow set of the Irregularity claim",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "AWB_NOTE_CHANGE_",
+   "name": "Allow change of AWB notes",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "AWB_NO_DUP_PRN",
+   "name": "Do not allow to print AWB that was already printed",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "AWB_NO_PRICE",
+   "name": "Hide price from Full-AWB and Booking screens",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "AWB_NO_STOCK_",
+   "name": "Allow AWB without stock for Etihad",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "AWB_RATE_NO_CHG_",
+   "name": "Do not allow to change the AWB Price Tab fields manually",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "AWB_UPDATE_DATE_",
+   "name": "Edit CCA Creation Date",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "AWB_VERIFY_",
+   "name": "Allow to verify the AWB",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "BALANCE_CONTROL",
+   "name": "Balance Control Report Duty Code",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "BKG_STAT_UPDATE",
+   "name": "Allow User to Change Booking Status on Booking List and Queue Screen",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "BLOCK_AWB_",
+   "name": "Allow block of AWB",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "BLOCK_AWB_NOTES",
+   "name": "Block access to AWB notes",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "BLOCK_DEP_",
+   "name": "Block departue",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "BLOCK_EXP_NO_IMP",
+   "name": "Block Cargo Acceptance export for transit when the import not done yet",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "BLOCK_FLT_NOTES",
+   "name": "Block access to Flight notes",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "BLOCK_NO_IMAGE_",
+   "name": "Block Full Data Capture if no image in Image tab",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "BLOCK_PICKUP",
+   "name": "Duty code for updating?Block Pickup in Arrival Screen manually",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "BLOCK_RECEIPT",
+   "name": "Block the delivery receipt in the Delivery Screen",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "BLOCK_X_RAY",
+   "name": "Disable X-Ray in Cargo Acceptance",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "BOOK_CHG_VERIFY_",
+   "name": "Allow change verified AWBs in the booking screen",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "BOOK_STATION",
+   "name": "Allow editing of Book Station",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "BOOK_TRAFF_RESTR",
+   "name": "Bypass traffic restrictions for booking",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "BPE_OVERRIDE_",
+   "name": "Override BPE",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "BREAKDOWN_",
+   "name": "Edit Breakdown data",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "CARD_PAY_",
+   "name": "Pay via Credit/Debit Card",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "CARD_REFUND_",
+   "name": "Refund payments made via Credit/Debit Card",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "CARRIER_",
+   "name": "Carriers screen",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "CARRIER_ADDR_",
+   "name": "Allow change of the Carrier Address Tab",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "CARRIER_COLLECT_",
+   "name": "Allow change of the Carrier Allow Collect Tab",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "CARRIER_EDI_ADR_",
+   "name": "Allow change of the Carrier EDI address Tab",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "CARRIER_EDI_VER_",
+   "name": "Allow change of the Carrier EDI version Tab",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "CARRIER_EMBARGO_",
+   "name": "Allow change of the Carrier Embargo Tab",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "CARRIER_PRE_ADV_",
+   "name": "Allow change of the Carrier Preadvice Tab",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "CASH_INV_REPRINT",
+   "name": "Allow the user to reset the accounting flag so cash invoice can be reprinted",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "CCFEE_",
+   "name": "Allow change of the CC-Fee",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "CCS_ADMIN_",
+   "name": "Cargospot Super User",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "CCS_ADMIN_PRD_",
+   "name": "Cargospot Super User with production write",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "CCS_FILE_OPER_",
+   "name": "User can upload/download/rename/delete restricted files",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "CCS_REMOTE_CMD_",
+   "name": "Allow user to view and use the Command Input in the Remote Transfer screen",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "CCS_SRV_OPER_",
+   "name": "Allow user to call any service",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "CGO_OFFER_ACCEPT",
+   "name": "Allow Accept/Confirm offer from ALTEA",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "CHAMP_READ_ONLY",
+   "name": "Allow the Flight Information screen to be be viewable (read-only) to users",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "CHANGE_PAYMENT",
+   "name": "Change Payment Amount",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "CHG_FOREIGN_AWB_",
+   "name": "Allow edit of forein AWBs",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "CLEAR_PASSWORD_",
+   "name": "Allow clear of password without edit",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "CLIENT_ID_",
+   "name": "Show clients id",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "CLIENT_ID_BOOK_",
+   "name": "Allow change of AWB Client ID in the Booking screen",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "CLIENT_SPEC",
+   "name": "Client Specific Reports",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "CLOSE_HHT_",
+   "name": "Allow closing the HHT application",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "CL_REP",
+   "name": "Test CL Reports",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "COMBO_CODES_ALL_",
+   "name": "Allow change of the Combo Codes",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "COMBO_CODES_LIM_",
+   "name": "Allow change of the limited Combo Codes",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "COMMIT_INC_INV_",
+   "name": "Allow to commit Incoming Invoice even List/Bill Diff is not zero",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "COMMON_SECT_FLT",
+   "name": "Allow the general user to edit/update common sector flight time.",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "CONN_TIME_NEG_",
+   "name": "Allow negative connection time between flights in the booking screen",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "CONTOURS_",
+   "name": "Enable access to the contours button in Flight Export Screen",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "COSTCENTER_TABLE",
+   "name": "Cost Center Table Access",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "COUNTRY_",
+   "name": "Allow change of the Countries",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "CREDIT_CARD_",
+   "name": "View Credit Card Numbers",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "CRISIS_LK_AWB_",
+   "name": "Crisis Manager Lock AWBs",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "CRISIS_LK_FLT_",
+   "name": "Crisis Manager Lock Flights",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "CRISIS_MGR_",
+   "name": "Allow access to locked flights and AWBs",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "CRISIS_UNLK_AWB_",
+   "name": "Crisis Manager UnLock AWBs",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "CRISIS_UNLK_FLT_",
+   "name": "Crisis Manager UnLock Flights",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "CURRENCY_",
+   "name": "Allow change of the Currencies",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "CUSTOMS_CANCEL",
+   "name": "Allow user to manually cancel a customs message",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "CUSTOMS_RESEND",
+   "name": "Allow user to manually resend original customs messages",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "CUSTOM_CONN_MGR",
+   "name": "Custom Connection Manager",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "CUSTOM_INS",
+   "name": "Duty code for administration of SV customs inspection stations",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "C_CUST_CODE_",
+   "name": "Allow to put customs code C also for none EU",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "DAILY_CBX_ALL",
+   "name": "Daily Cash Box Run ALL",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "DB_CONN_CONFIG_",
+   "name": "DB Custom Connection Configuration",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "DEBUG_",
+   "name": "Show debug box in login",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "DELETE_AWB_",
+   "name": "Unconditionaly allow user delete of AWBs",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "DELETE_CCA_",
+   "name": "Delete Operational CCA",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "DELETE_FLIGHT_",
+   "name": "Allow delete flights",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "DEPART_FLIGHT",
+   "name": "Show date/time dialog when depart flight",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "DEP_TO_MAN_",
+   "name": "Assignment: Allow change DEP back to MAN",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "DEP_WO_MVT_",
+   "name": "Allow Set Departed without NVT",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "DGM_FLT_LIMIT_",
+   "name": "Create DGM flight limit values",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "DGM_OVERRIDE_",
+   "name": "Can Create DGM override values",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "DGR_PSN",
+   "name": "Allow to change the Proper Shipping Name in the DGR check",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "DIM_ASK_ERR_",
+   "name": "Allow the user to enter wrong DIMs",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "DISABLE_MAN_WT_",
+   "name": "Disable the manifest Weight field in the export ULD screen",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "DIS_ARR_STATUS",
+   "name": "Disable Status field in the Arrival/Delivery screens",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "DIS_BOOK_PRI",
+   "name": "Disable booking priority field",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "DIS_CONFIRM_",
+   "name": "Allow Dis View updates",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "DLV_DATETIME",
+   "name": "Edit delivery date/time",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "DMA_RUN",
+   "name": "Will allow user to access the Domestic Daily Management Accounting Run",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "DUTY_CODE_CTRL",
+   "name": "Allows access to the Duty Codes screen",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "EDIT_ACT_BOOK",
+   "name": "Allows editing of flight details for shipments with SHC at the booking",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "EDIT_AS_ACCOUNT_",
+   "name": "Allow edit of AS Account #",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "EDIT_BLK_BOOK_",
+   "name": "Allow edit of blocked AWB in the booking screen",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "EDIT_BLK_FULL_",
+   "name": "Allow edit of blocked AWB in the Full AWB screen",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "EDIT_POS_SHP_CNE",
+   "name": "Allow users to Add/Edit/Update Shipper/Consignee textfield for Postal type AWB.",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "EFF_DATE",
+   "name": "Can Ignore the \"New eff. Date\" Rule",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "EMAIL_CCA",
+   "name": "Send e-mail to user when Operational CCA is created",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "EMAIL_GROUP_",
+   "name": "Enable edit or E-Mail groups",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "EMAIL_USERS_",
+   "name": "Allow send E-mail to all users",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "EMBARGO",
+   "name": "Allow to ignore embargo",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "EMBARGONOTE_CHG_",
+   "name": "Allow change / delete Carrier Embargo Note",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "EMBARGO_MAKENN_",
+   "name": "Embargo Make NN",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "ENBL_SCR_METHOD_",
+   "name": "Enable SCR Methods (SM button)",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "ENBL_SHC_FIELDS_",
+   "name": "Enable SHC Fields in AWB Export, Arrival and Full AWB",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "EXPORT_SQL",
+   "name": "Export SQL to Excel",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "EXP_FLT_BLOCK",
+   "name": "Block flight fields in Cargo Acceptance export",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "EXP_FLT_INVOICE",
+   "name": "Enable General Invoice from Export Flight screen",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "EZY_CUST_HAWB",
+   "name": "Access the EzyCustoms screen for incomplete house data",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "E_RATE_",
+   "name": "Enable E-Rate",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "FLIGHT_INCLUDE_",
+   "name": "Allow change of the Flight Include",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "FLIGHT_NOTE_CHG_",
+   "name": "Allow change / delete flight note",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "FLIGHT_SUB_ULD",
+   "name": "Allow view and change of flight sub-uld",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "FLTFIN_UPDATE",
+   "name": "Update AWB with finalized flight",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "FREE_TEMPLATE_",
+   "name": "Access to the Free Message Templates",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "FTX_LOCAL_",
+   "name": "Show the \"LOCAL\" buttom in Free Text screen - for test",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "FULL_AWB_ALL_",
+   "name": "Allow edit of all AWBs in the Full AWB screen",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "FULL_AWB_ISSUE",
+   "name": "Allows access to the Full AWB screen",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "FULL_AWB_TEMP_",
+   "name": "Show the \"temp\" box in the Full-AWB screen",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "FULL_AWB_VAT_",
+   "name": "Allow enter manual amounts in the TAX fields (when percentage is zero)",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "GCG_USAGE",
+   "name": "GCG Usage",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "GHA_",
+   "name": "For GHA only (reports menu)",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "GHA_WITH_PRICE",
+   "name": "GHA to have the sell price button in the Full-AWB price tab",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "GI_IMPORTCCAWB_",
+   "name": "Make CC Charge Mandatory",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "GLOBAL",
+   "name": "Global Administrator",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "GSA_",
+   "name": "For GSA only (reports menu)",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "HANDLING_AGENT",
+   "name": "Full AWB screen shows the handling view for GSA user",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "HDQ_",
+   "name": "HDQ permission",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "HELP_",
+   "name": "Enable edit the help text",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "HHT_ONLY_PICKUP",
+   "name": "HHT Pickup Only",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "HIST_AWB_",
+   "name": "Allow move AWB between History and Live databases",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "HUB_BOOK_",
+   "name": "Allow KK after NN when [book] noKK_afterNN=Y",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "HWB_IMP_NO_EXCD",
+   "name": "Import HAWB Acceptance: Do not allow to exceed MAWB",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "IAC_LOAD",
+   "name": "Enable loading and printing KSMS and IAC data",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "IATA_NOTE_",
+   "name": "Allow change of the IATA Notes",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "IDMA_RUN",
+   "name": "Will allow user to access the International Daily Management Accounting Run",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "IMP_ACC_FLT",
+   "name": "Allow import flight acceptance when blocked by ini (blockImpFlightAcc)",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "IMP_AWB_CHANGE_",
+   "name": "Allow change of Import Cargo Acceptance",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "IMP_FLT_INVOICE",
+   "name": "Enable General Invoice from Import Flight screen",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "INBOND_NUMBER_",
+   "name": "Allow Edit of Inbond Control Numbers",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "INVT_SEARCH",
+   "name": "Allow the user to use the %-search function in inventory overview.",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "IRREGULAR_CODE_",
+   "name": "Capture irregularity code",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "IT_",
+   "name": "IT person",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "KK_BOOK_ADHOC",
+   "name": "Confirm an AWB Booking even if AdHoc price is unverified",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "KK_TRK_ONLY",
+   "name": "Allow confirmation of Trucks for other station",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "LATEST_ACCEPT_",
+   "name": "Write access to the Station setting - Latest Accept",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "LD_PLAN_COMMDTY_",
+   "name": "Load Planning Commodity",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "LESS_CHARGE_WT",
+   "name": "Allow User to Update Charge Weight. Cannot be not less than Gross Weight",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "LNZ_WAREHOUSE_NO",
+   "name": "allow user to enter customs warehouse number",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "LOC_OUT_PIECES_",
+   "name": "Allow to manually set the Out-Pieces in the AWB Location grid",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "LOGIN_",
+   "name": "View login",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "LOG_MONITOR",
+   "name": "Process Log Monitor",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "MANIFEST_",
+   "name": "Manifest",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "MANIFEST_CHK_PAY",
+   "name": "Do not allow manifest of PP AWB without payment",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": false,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "MANIFEST_GROUP_",
+   "name": "Allow change of manifest group",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "MAN_CUST_CODE_",
+   "name": "Allow to change the customs code received from Customs",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "MAN_FILL_GROUP_",
+   "name": "Allow manifest fill group",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  },
+  {
+   "code": "MARKUP_",
+   "name": "Markup details",
+   "kind": "STANDALONE",
+   "clientTag": null,
+   "superOnly": true,
+   "remarks": null,
+   "source": "IMPORT"
+  }
+ ]
+}

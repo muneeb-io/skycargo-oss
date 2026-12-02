@@ -1057,9 +1057,16 @@ async function main() {
   // scripts/parse_duty_codes.py. Seeding is idempotent (upsert by code).
   // A few demo users receive duties so the Admin > Duty Codes screen and
   // the enforcement paths are populated out of the box.
-  const dutyCatalog = JSON.parse(await import('node:fs').then((fs) => fs.readFileSync('prisma/data/duty-codes.json', 'utf8'))) as {
-    codes: Array<{ code: string; name: string; kind: string; clientTag: string | null; superOnly: boolean; remarks: string | null; source: string }>
-  }
+  // Catalog is sharded into 3 JSON parts (contents-API friendly publish;
+  // see scripts/split_duty_codes.py). Shards concatenate in index order.
+  const dutyParts = await Promise.all(
+    ['prisma/data/duty-codes.part1.json', 'prisma/data/duty-codes.part2.json', 'prisma/data/duty-codes.part3.json'].map(async (p) =>
+      (JSON.parse(await import('node:fs').then((fs) => fs.readFileSync(p, 'utf8'))) as {
+        codes: Array<{ code: string; name: string; kind: string; clientTag: string | null; superOnly: boolean; remarks: string | null; source: string }>
+      }).codes,
+    ),
+  )
+  const dutyCatalog = { codes: dutyParts.flat() }
   for (const c of dutyCatalog.codes) {
     await db.dutyCode.upsert({
       where: { code: c.code },
