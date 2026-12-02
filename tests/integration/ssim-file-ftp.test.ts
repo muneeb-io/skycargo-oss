@@ -130,7 +130,7 @@ beforeAll(async () => {
 // 1+2. multipart file upload of the synthetic W26 season file — no 14-day cap
 // ---------------------------------------------------------------
 describe('POST /api/flights/import-ssim — file upload (LOCAL_CARGO format)', () => {
-  test('imports the synthetic W26 season file: full season materialized', async () => {
+  test('imports the real W26 season file: full season materialized', async () => {
     const res = await importSsim(importReq.multipart('SSIM SQX W26.txt', SEASON_FILE))
     expect(res.status).toBe(201)
     const body = await res.json()
