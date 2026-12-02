@@ -48,5 +48,5 @@ def test_unknown_prefix_rejected():
 
 
 def test_known_prefixes_include_expected_carriers():
-    for p in ("176", "214", "020", "618", "125"):
+    for p in ("176", "555", "020", "618", "125"):
         assert p in KNOWN_AIRLINE_PREFIXES

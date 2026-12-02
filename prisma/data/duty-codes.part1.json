@@ -910,8 +910,8 @@
    "source": "IMPORT"
   },
   {
-   "code": ".PKSALES_MGR",
-   "name": "Duty codes for Pakistan Sales Manager for Cargo Portal Implementation",
+   "code": ".RGNSALES_MGR",
+   "name": "Duty codes for Regional Sales Manager (cargo portal implementation)",
    "kind": "GROUP",
    "clientTag": null,
    "superOnly": false,
@@ -919,8 +919,8 @@
    "source": "IMPORT"
   },
   {
-   "code": ".PKSALES_SPO",
-   "name": "Duty codes for Pakistan Sales team for Cargo Portal Implementation",
+   "code": ".RGNSALES_SPO",
+   "name": "Duty codes for Regional Sales team (cargo portal implementation)",
    "kind": "GROUP",
    "clientTag": null,
    "superOnly": false,

@@ -12,8 +12,8 @@ import { describe, expect, test } from 'bun:test'
 import { awbFormHtml } from '../../src/lib/cargo/print-docs'
 
 const BASE = {
-  number: '214-49173854',
-  airlinePrefix: '214',
+  number: '555-49173854',
+  airlinePrefix: '555',
   serialNumber: '4917385',
   checkDigit: 4,
   origin: 'KHI',
@@ -30,10 +30,10 @@ const BASE = {
   consigneeAccountNumber: 'HSF-2210',
   agentName: 'Speedex Cargo Agency',
   agentCity: 'Karachi',
-  agentIataCode: '21412345',
+  agentIataCode: '55512345',
   agentAccountNumber: 'SPD-0091',
   requestedRouting: 'KHI-LHE-LHR',
-  accountingInformation: 'CASS — AGENT 21412345',
+  accountingInformation: 'CASS — AGENT 55512345',
   routingTo1: 'LHE', routingBy1: 'PK', routingTo2: 'LHR', routingBy2: 'PK',
   routingAirportOfDest: 'LHR',
   issuingCarrierName: 'SkyCargo Intl. Cargo (demo)',

@@ -106,3 +106,8 @@ __pycache__/
 
 # relative SQLite URLs resolve against prisma/ — never commit runtime DBs there
 /prisma/db/
+
+# runtime databases (generated at seed/test time)
+aircargo/data/*.db
+*.sqlite
+*.db

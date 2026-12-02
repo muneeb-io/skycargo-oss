@@ -146,7 +146,7 @@ model AircraftProfile {
   iataCode          String? // IATA single-letter equipment group (W)
   category          String   @default("PASSENGER") // PASSENGER | CARGO | COMBI
   carrierCode       String? // operating airline designator (SQX)
-  registration      String? // tail number when profiled per airframe (AP-CMS)
+  registration      String? // tail number when profiled per airframe (XX-CMS)
   origin            String? // route lane the profile budgets for (LHE) · null = type-wide default
   destination       String? // (RUH)
   effectiveFrom     DateTime? // config version stamp shown on the profile screen

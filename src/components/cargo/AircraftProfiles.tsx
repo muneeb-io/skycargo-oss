@@ -331,7 +331,7 @@ export function AircraftProfiles({ user, refreshToken }: { user: DemoUser; refre
                     </Select>
                   </div>
                   <HelpField label="Carrier" rule={(v) => ({ ok: /^[A-Z0-9]{2,4}$/.test(v.trim()), msg: 'Airline designator 2-4 chars', example: 'SQX' })} mono upper maxLength={4} value={form.carrierCode} onChange={(v) => set({ carrierCode: v })} placeholder="SQX" />
-                  <HelpField label="Registration" rule={(v) => ({ ok: v.trim().length >= 3, msg: 'Tail number, 3+ chars', example: 'AP-CMS' })} mono upper maxLength={12} value={form.registration} onChange={(v) => set({ registration: v })} placeholder="AP-CMS" hint="Fill only when profiling a specific airframe" />
+                  <HelpField label="Registration" rule={(v) => ({ ok: v.trim().length >= 3, msg: 'Tail number, 3+ chars', example: 'XX-CMS' })} mono upper maxLength={12} value={form.registration} onChange={(v) => set({ registration: v })} placeholder="XX-CMS" hint="Fill only when profiling a specific airframe" />
                   <div className="space-y-1.5">
                     <Label>Effective from</Label>
                     <Input type="datetime-local" value={form.effectiveFrom} onChange={(e) => set({ effectiveFrom: e.target.value })} />

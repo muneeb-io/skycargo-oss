@@ -64,7 +64,7 @@ console.log('== 3 · NOTOC IATA STANDARD (Prepared By = name + staff number) =='
     stationOfLoading: 'LHE', stationOfUnloading: 'DXB',
   }]
   const doc = generateNotoc(
-    { flightNo: 'SK-302', date: '2026-11-25', aircraftType: 'A320', registration: 'AP-SQX', portOfLoading: 'LHE' },
+    { flightNo: 'SK-302', date: '2026-11-25', aircraftType: 'A320', registration: 'XX-SQX', portOfLoading: 'LHE' },
     items,
     { name: 'Mahmood, Rashid', staffNumber: 'GHA-2211', role: 'GHA' },
   )

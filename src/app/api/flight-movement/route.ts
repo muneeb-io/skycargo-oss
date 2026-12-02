@@ -19,7 +19,7 @@ import { handler, ok, authorizeRead, AppError } from '@/lib/api'
  *
  * Tails: the fleet table (AircraftProfile.registration) is the primary
  * source; profiles without a registration get a deterministic planned
- * tail from the SQX fleet plate (AP-Cxx) — same flights always produce
+ * tail from the SQX fleet plate (XX-Cxx) — same flights always produce
  * the same tails, so the board never jumps between refreshes.
  */
 
@@ -39,11 +39,11 @@ interface TailSlot {
   loc: string
 }
 
-/** SQX fleet plate: AP-CMA, AP-CMB, ... deterministic per type pool index. */
+/** SQX fleet plate: XX-CMA, XX-CMB, ... deterministic per type pool index. */
 function plannedTail(_type: string, idx: number): string {
   const a = String.fromCharCode(77 + Math.floor(idx / 26)) // M, N, O...
   const b = String.fromCharCode(65 + (idx % 26)) // A..Z
-  return `AP-C${a}${b}`
+  return `XX-C${a}${b}`
 }
 
 /** Doc pipeline bucket for an AWB's latest FSU status (user vocabulary: FOH, PRE, MAN, DEP). */

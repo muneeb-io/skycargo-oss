@@ -12,18 +12,18 @@ End-to-end cargo operations: agent bookings → e-AWB issuance → warehouse & U
 
 | Operations Dashboard | Flight Movement Board |
 |---|---|
-| ![Operations Dashboard](docs/screenshots/02-dashboard.png) | ![Flight Movement](docs/screenshots/08-flight-movement.webp) |
+| ![Operations Dashboard](assets-shots/02-dashboard.png) | ![Flight Movement](docs/screenshots/08-flight-movement.png) |
 | **AWB · IATA Resolution 600a** | **Flights & Load Control** |
-| ![AWB 600a](docs/screenshots/07-awb-iata600a.png) | ![Flights & Load Control](docs/screenshots/04-flights.png) |
+| ![AWB 600a](assets-shots/07-awb-iata600a.png) | ![Flights & Load Control](assets-shots/04-flights.png) |
 | **Live Tracking** | **Reports** |
-| ![Live Tracking](docs/screenshots/05-live-tracking.png) | ![Reports](docs/screenshots/06-reports.png) |
+| ![Live Tracking](assets-shots/05-live-tracking.png) | ![Reports](assets-shots/06-reports.png) |
 
 <details>
 <summary><strong>More screenshots</strong> — sign-in & AWB register</summary>
 
 | Sign-in | AWB Register |
 |---|---|
-| ![Sign-in](docs/screenshots/01-login.png) | ![AWB Register](docs/screenshots/03-full-awb.png) |
+| ![Sign-in](assets-shots/01-login.png) | ![AWB Register](assets-shots/03-full-awb.png) |
 
 </details>
 
@@ -340,7 +340,7 @@ Templates    ──▶ EmailNotification outbox ──▶ (SMTP worker in produc
 
 - [ ] IATA ONE Record (v2.0.0) REST adapter + Cargo-XML codecs
 - [ ] Real SMTP/SITA gateway workers for the outboxes
-- [ ] Customs declaration hooks (per-region, e.g. PSW/RCEM for Pakistan, AES for EU)
+- [ ] Customs declaration hooks (per-region, e.g. AES for EU, ACE for US)
 - [ ] Interline prorate & bilateral agreements, full revenue accounting posting
 - [ ] Crew duty rostering (per-diem payroll module)
 - [ ] Barcode/RFD scanning endpoints for warehouse handhelds

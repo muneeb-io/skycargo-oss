@@ -369,10 +369,10 @@ describe('rejection paths', () => {
 })
 
 describe('operator-real-world tolerance', () => {
-  test('hyphenated registration (AP-CID style) accepted and stripped to spec form', () => {
-    const p = parseMvt(['MVT', 'SQX149/06.AP-CID.MUX', 'AD1615/1620 EA2015 DMM', 'DL32/0010', 'SI DEICING'].join('\n'))
+  test('hyphenated registration (XX-CID style) accepted and stripped to spec form', () => {
+    const p = parseMvt(['MVT', 'SQX149/06.XX-CID.MUX', 'AD1615/1620 EA2015 DMM', 'DL32/0010', 'SI DEICING'].join('\n'))
     expect(p.errors).toEqual([])
-    expect(p.flight).toMatchObject({ airline: 'SQX', flightNo: '149', dayOfMonth: '06', registration: 'APCID', airport: 'MUX' })
+    expect(p.flight).toMatchObject({ airline: 'SQX', flightNo: '149', dayOfMonth: '06', registration: 'XXCID', airport: 'MUX' })
     expect(p.delays).toEqual([{ code: '32', alpha: 'GL', minutes: 10 }])
     expect(p.supplementaryInfo).toBe('DEICING')
   })

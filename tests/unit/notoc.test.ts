@@ -9,7 +9,7 @@ import {
   type NotocItem,
 } from '../../src/lib/cargo/notoc'
 
-const FLIGHT = { flightNo: 'SQX101', date: '2026-02-01', aircraftType: 'B738F', registration: 'AP-SQX' }
+const FLIGHT = { flightNo: 'SQX101', date: '2026-02-01', aircraftType: 'B738F', registration: 'XX-SQX' }
 
 const ITEM: NotocItem = {
   awbNumber: '555-12345675',

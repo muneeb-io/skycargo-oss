@@ -21,16 +21,16 @@ def awb_number(prefix: str, serial: int) -> str:
 
 # self-test against known-good example (Emirates 176-12345675)
 assert mod7_check(1234567) == 5, "Mod-7 self-test failed"
-_awb = awb_number("214", 4917385)  # 4917385 % 7 = 4
-assert _awb == "214-49173854", _awb
+_awb = awb_number("555", 4917385)  # 4917385 % 7 = 4
+assert _awb == "555-49173854", _awb
 
 # ---------------------------------------------------------------- sample data
 # Flight facts come straight from download/ssim_local_w26_parsed.json (record seq 000011/000003):
 #   SQX149 rot01 2026-11-06, MUX 2115 (+0500) -> DMM 2315 (+0300), A320, F000C000Y174
 DATA = {
     "awbNumber": _awb,
-    "prefix": "214",
-    "carrier": "PAKISTAN INTERNATIONAL AIRLINES CORPORATION",
+    "prefix": "555",
+    "carrier": "SKYCARGO INTERNATIONAL AIRLINES (DEMO)",
     "shipper": {
         "nameAddress": "AL-MADINA TEXTILE EXPORTS (PVT) LTD.\n3RD FLOOR, TRADE CENTRE, ABDALI ROAD\nMULTAN 60000, PAKISTAN\nTEL: +92-61-478 1200",
         "account": "ME-10247",
@@ -576,7 +576,7 @@ def main():
         f.write(html)
     with open(out_json, "w") as f:
         json.dump(DATA, f, indent=2)
-    print("AWB number :", DATA["awbNumber"], "(214 + serial 4917385 + check", mod7_check(4917385), ")")
+    print("AWB number :", DATA["awbNumber"], "(555 + serial 4917385 + check", mod7_check(4917385), ")")
     print("WROTE:", out_html)
     print("WROTE:", out_json)
 
