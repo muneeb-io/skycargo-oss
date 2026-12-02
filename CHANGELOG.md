@@ -9,7 +9,7 @@
 - `prisma/seed.ts`: the full demo seeder is now **idempotent** — the
   clean-slate block deletes 15 previously-missed child tables
   (UserStation, UserDuty, GroupDutyMember, UserPreference, PagePresence,
-  PageVisit, EditLock, Counter, PrintLog, UpuMailItem, UpuDispatch, Setting,
+  PageVisit, EditLock, Counter, PrintLog, UpuDispatch, Setting,
   DutyCode, OdlnLimit, IataManual) in FK-safe order, and every UNIQUE-keyed
   create is an upsert. Re-running the seed can no longer crash with
   P2002/P2003.
@@ -21,7 +21,7 @@
 - Docs: `docs/SETUP_TROUBLESHOOTING.md` (full first-run fix log, grouped)
   and `docs/WINDOWS_SETUP.md` (UCRT64 toolchain, Defender/OneDrive
   guidance, MSYS_NO_PATHCONV robocopy move procedure).
-- CI: fixed the invalid workflow file (`branches: ain]` → `branches: ain]`)
+- CI: fixed the invalid workflow file (`branches: ain]` → `branches: [main]`)
   — every commit's check suite was failing on a YAML parse error, not tests.
 
 ### New: Airline master (Admin → Airlines)
