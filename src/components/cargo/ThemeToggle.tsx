@@ -69,6 +69,9 @@ export function ThemeToggle() {
   const [appearance, setAppearance] = useState<Appearance>('system')
   const [accent, setAccent] = useState<Accent>('ink')
 
+  // Intentional hydration-safe mount sync: SSR renders the defaults, stored
+  // preferences are read only after mount so server and client HTML match.
+  /* eslint-disable react-hooks/set-state-in-effect -- mount-time localStorage sync, not derived state */
   useEffect(() => {
     setAppearance(loadAppearance())
     setAccent(loadAccent())
