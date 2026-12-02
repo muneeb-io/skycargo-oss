@@ -9,7 +9,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path("/home/z/my-project")
+ROOT = Path(".")
 STANDALONE = ROOT / ".next/standalone"
 
 html = subprocess.run(

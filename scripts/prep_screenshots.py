@@ -4,7 +4,7 @@ import os, io, zipfile
 import numpy as np
 from PIL import Image
 
-DL = '/home/z/my-project/download'
+DL = './download'
 PKG = os.path.join(DL, 'repo-update')
 SHOTS = ['01-login.png', '02-dashboard.png', '03-full-awb.png', '04-flights.png',
          '05-live-tracking.png', '06-reports.png', '07-awb-iata600a.png',

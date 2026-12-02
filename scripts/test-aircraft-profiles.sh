@@ -104,7 +104,7 @@ curl -s -o /dev/null -w "%{http_code}\n" -m 10 -X PATCH "${HDR[@]}" $BASE/$PID -
 }'
 
 echo "=== 12. Audit log entries ==="
-cd /home/z/my-project && bun -e "
+cd . && bun -e "
 import { PrismaClient } from '@prisma/client'
 const db = new PrismaClient()
 const logs = await db.auditLog.findMany({ where: { entity: 'AircraftProfile' }, orderBy: { createdAt: 'desc' }, take: 6 })

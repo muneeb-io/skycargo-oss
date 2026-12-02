@@ -1,5 +1,5 @@
 // One-time load-test data setup (run with server STOPPED to avoid cross-process locks)
-process.env.DATABASE_URL = 'file:/home/z/my-project/db/custom.db?connection_limit=2&socket_timeout=30'
+process.env.DATABASE_URL = 'file:./db/custom.db?connection_limit=2&socket_timeout=30'
 const { PrismaClient } = await import('@prisma/client')
 const prisma = new PrismaClient()
 

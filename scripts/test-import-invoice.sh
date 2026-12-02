@@ -104,7 +104,7 @@ curl -s -o /tmp/pp.json -w "%{http_code}\n" -m 15 -X PATCH "${ADM[@]}" $BASE/api
 head -c 150 /tmp/pp.json; echo
 
 echo "=== 11. audit entries ==="
-cd /home/z/my-project && bun -e "
+cd . && bun -e "
 import { PrismaClient } from '@prisma/client'
 const db = new PrismaClient()
 const logs = await db.auditLog.findMany({ where: { action: { in: ['IMPORT.RECEIVE','GENERAL_INVOICE.CREATE','GENERAL_INVOICE.STATUS'] } }, orderBy: { createdAt: 'desc' }, take: 6 })

@@ -17,7 +17,7 @@ import json
 import re
 from pathlib import Path
 
-ROOT = Path('/home/z/my-project')
+ROOT = Path('.')
 PAGE = ROOT / 'src/app/page.tsx'
 API_DIR = ROOT / 'src/app/api'
 COMP_DIR = ROOT / 'src/components/cargo'

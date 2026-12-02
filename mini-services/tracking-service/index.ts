@@ -15,7 +15,7 @@ import { PrismaClient } from '@prisma/client'
 
 const PORT = 3003
 const db = new PrismaClient({
-  datasources: { db: { url: process.env.DATABASE_URL ?? 'file:/home/z/my-project/db/custom.db' } },
+  datasources: { db: { url: process.env.DATABASE_URL ?? 'file:./db/custom.db' } },
   log: ['error'],
 })
 

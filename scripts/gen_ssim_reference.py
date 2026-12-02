@@ -176,5 +176,5 @@ lines.append('export function isKnownAircraftType(code: string): boolean {')
 lines.append('  return AIRCRAFT_MAP.has(code.trim().toUpperCase())')
 lines.append('}')
 
-open('/home/z/my-project/src/lib/iata/ssim-reference.ts', 'w').write('\n'.join(lines) + '\n')
+open('./src/lib/iata/ssim-reference.ts', 'w').write('\n'.join(lines) + '\n')
 print(f"written: service types {len(SERVICE_TYPES)}, reject reasons {len(REJECT_REASONS)}, aircraft {len(app_a)} + {len(POST_2011)}")

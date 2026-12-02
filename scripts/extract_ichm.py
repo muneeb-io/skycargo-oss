@@ -11,8 +11,8 @@ import os
 import re
 import subprocess
 
-UPLOAD = "/home/z/my-project/upload"
-OUT = "/home/z/my-project/download/ichm_extract"
+UPLOAD = "./upload"
+OUT = "./download/ichm_extract"
 os.makedirs(OUT, exist_ok=True)
 
 PARTS = [f"ichm-{i}.pdf" for i in range(1, 8)]

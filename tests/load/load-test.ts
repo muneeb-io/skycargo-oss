@@ -16,7 +16,7 @@
 // Output: console summary + scripts/load-results.json
 // ============================================================
 
-process.env.DATABASE_URL = 'file:/home/z/my-project/db/custom.db?connection_limit=2&socket_timeout=60'
+process.env.DATABASE_URL = 'file:./db/custom.db?connection_limit=2&socket_timeout=60'
 
 const BASE = (process.argv.find((a) => a.startsWith('--base=')) ?? '--base=http://localhost:3000').split('=')[1]
 
@@ -224,7 +224,7 @@ for (const [phaseName, vus, durSec] of PHASES) {
 
 const { writeFileSync } = await import('node:fs')
 writeFileSync(
-  '/home/z/my-project/scripts/load-results.json',
+  './scripts/load-results.json',
   JSON.stringify({ base: BASE, phases: phaseReport, awbPool: AWB_POOL.length }, null, 2),
 )
 console.log('\nResults saved -> scripts/load-results.json')

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Rebuild download/ deliverables + create git patch for the user's repo
 set -e
-P=/home/z/my-project
+P=.
 DL=$P/download
 AS=$P/assets-shots
 SHOTS="01-login.png 02-dashboard.png 03-full-awb.png 04-flights.png 05-live-tracking.png 06-reports.png 07-awb-iata600a.png"

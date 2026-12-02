@@ -17,7 +17,7 @@ import sqlite3
 import sys
 from pathlib import Path
 
-ROOT = Path("/home/z/my-project")
+ROOT = Path(".")
 DDL_PATH = ROOT / "sql" / "schema.sqlite.sql"
 SCHEMA_PATH = ROOT / "prisma" / "schema.prisma"
 

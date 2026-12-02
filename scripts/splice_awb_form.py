@@ -3,7 +3,7 @@
 with a re-export of the new standard-form replica module (QA-R3)."""
 import io
 
-PATH = '/home/z/my-project/src/lib/cargo/print-docs.ts'
+PATH = './src/lib/cargo/print-docs.ts'
 REPLACEMENT = '''// ============================================================
 // 1) IATA STANDARD AWB FORM — moved to print-docs-awb-form.ts:
 //    faithful replica of the carrier's standard AWB document

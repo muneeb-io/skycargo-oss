@@ -5,7 +5,7 @@
 #   3. creates the target AWB, runs all 5 Clean Prompt scenarios
 #   4. writes per-scenario JSON + combined reports/load_results.json
 set -u
-cd /home/z/my-project/aircargo
+cd ./aircargo
 
 PORT=8765
 pkill -f "uvicorn app.main" 2>/dev/null

@@ -14,7 +14,7 @@
 // Output: console summary + scripts/load-results-1000-pages.json
 // ============================================================
 
-process.env.DATABASE_URL = 'file:/home/z/my-project/db/custom.db?connection_limit=2&socket_timeout=60'
+process.env.DATABASE_URL = 'file:./db/custom.db?connection_limit=2&socket_timeout=60'
 
 const BASE = (process.argv.find((a) => a.startsWith('--base=')) ?? '--base=http://localhost:3000').split('=')[1]
 
@@ -362,6 +362,6 @@ console.table([
 ])
 
 const { writeFileSync } = await import('node:fs')
-writeFileSync('/home/z/my-project/scripts/load-results-1000-pages.json', JSON.stringify({ base: BASE, phases: phaseReport, awareness }, null, 2))
+writeFileSync('./scripts/load-results-1000-pages.json', JSON.stringify({ base: BASE, phases: phaseReport, awareness }, null, 2))
 console.log('\nResults saved -> scripts/load-results-1000-pages.json')
 process.exit(0)

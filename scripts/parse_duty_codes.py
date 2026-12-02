@@ -18,8 +18,8 @@ try:
 except ImportError:
     sys.exit("openpyxl missing: pip install openpyxl")
 
-SRC = Path("/home/z/my-project/upload/All user duty code user rights.xlsx")
-OUT = Path("/home/z/my-project/prisma/data/duty-codes.json")
+SRC = Path("./upload/All user duty code user rights.xlsx")
+OUT = Path("./prisma/data/duty-codes.json")
 
 CODE_RE = re.compile(r"^[A-Za-z0-9_.*-]{1,40}$")
 

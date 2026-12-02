@@ -4,7 +4,7 @@ Shows exactly which app/lib modules make each initial chunk heavy."""
 import json
 from pathlib import Path
 
-CHUNKS = Path("/home/z/my-project/.next/static/chunks")
+CHUNKS = Path("./.next/static/chunks")
 INITIAL = [
     "0cz1d0mv5g_q7.js",
     "0jumfg0n5tt05.js",

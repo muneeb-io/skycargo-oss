@@ -3,7 +3,7 @@
 import re
 from pathlib import Path
 
-CHUNKS = Path("/home/z/my-project/.next/static/chunks")
+CHUNKS = Path("./.next/static/chunks")
 SIGS = [
     "lucide-react", "react-dom", "recharts", "radix-ui", "socket.io",
     "d3-shape", "d3-scale", "zustand", "date-fns", "sonner", "cmdk",

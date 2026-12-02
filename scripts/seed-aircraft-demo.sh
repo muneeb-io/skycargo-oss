@@ -61,7 +61,7 @@ for p in json.load(sys.stdin)['profiles']:
     print(f\"{p['code']:6} {p['category']:10} {str(p['origin'] or '-'):4}-{str(p['destination'] or '-'):4} default={p['defaultWeightKg']:>6}/{p['defaultVolumeM3']:<6} full={p['maxPayloadKg']:>6}/{p['maxVolumeM3']:<6} pos={len(p['positions'])} flights={p['flightsUsingCode']}\")"
 
 echo "=== audit log (last 8 aircraft-profile entries) ==="
-cd /home/z/my-project && bun -e "
+cd . && bun -e "
 import { PrismaClient } from '@prisma/client'
 const db = new PrismaClient()
 const logs = await db.auditLog.findMany({ where: { entity: 'AircraftProfile' }, orderBy: { createdAt: 'desc' }, take: 8 })
