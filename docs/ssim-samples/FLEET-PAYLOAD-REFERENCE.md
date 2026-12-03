@@ -60,5 +60,5 @@ treat every number as a demo figure, not an official weight & balance value.
    and shows booked kg / pieces / ULDs / load % per leg, plus the transit
    connections onto the next flight out of the landing station.
 
-Registrations in the demo fleet follow the `AP-C**` plate (500 tails,
+Registrations in the demo fleet follow the `XX-C**` plate (500 tails,
 `AircraftProfile` rows) — fictional, SSIM-style formatting.

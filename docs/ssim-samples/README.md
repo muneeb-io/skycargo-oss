@@ -38,4 +38,4 @@ file yields 8 schedules with zero errors.
 ## Airline codes used in the samples
 
 - `SQX` — the fictional SkyCargo Express designator the samples and the
-  application itself use (flight numbers `SQX101+`, tails `AP-C**`).
+  application itself use (flight numbers `SQX101+`, tails `XX-C**`).

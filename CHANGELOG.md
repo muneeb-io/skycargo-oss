@@ -44,7 +44,7 @@
   the tests. Any SQLite row with an older `source` value should be
   re-seeded (the demo seeders do this automatically).
 - The SSIM/MVT demo fixtures switched to the fictional `SQX` designator and
-  `AP-C**` tails; the integration suite no longer reads a real operator
+  `XX-C**` tails; the integration suite no longer reads a real operator
   file from disk — it generates a deterministic 2,668-record W26 season
   file (2,646 legs + 22 availability blocks) in-process. CI no longer needs
   machine-local fixtures.
