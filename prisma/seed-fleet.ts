@@ -9,7 +9,7 @@
  *     timezones — the base for the 3-mode time display
  *   · 21 aircraft types A319 → A380, B737 → B747-8 (belly, freighter,
  *     combi) with route-usable payload/volume/ULD-position data
- *   · 500 aircraft (AircraftProfile rows, AP-Cxx registrations)
+ *   · 500 aircraft (AircraftProfile rows, XX-Cxx registrations)
  *   · 84+ schedule directions → 76k+ materialised flights covering
  *     01-Jan-2026 → 31-Dec-2027 (user spec: "31 dec 2027 taq schedule")
  *   · 650 AWBs — exactly 50 per month × 13 months (Jan-2026 → Jan-2027),
@@ -452,7 +452,7 @@ async function main() {
   const regSeq = (i: number) => {
     const a = String.fromCharCode(65 + Math.floor(i / 26))
     const b = String.fromCharCode(65 + (i % 26))
-    return `AP-C${a}${b}`
+    return `XX-C${a}${b}`
   }
   let regIdx = 0
   LANES.forEach((lane, li) => {
@@ -488,7 +488,7 @@ async function main() {
       }
     }),
   })
-  console.log(`  fleet: ${fleet.length} aircraft (AircraftProfile registrations AP-C**)`)
+  console.log(`  fleet: ${fleet.length} aircraft (AircraftProfile registrations XX-C**)`)
 
   // ---------- ULD fleet ----------
   const uldRows: Array<{ id: string; code: string; type: string; location: string; status: string }> = []
