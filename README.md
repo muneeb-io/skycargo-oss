@@ -32,7 +32,7 @@ End-to-end cargo operations: agent bookings → e-AWB issuance → warehouse & U
 ## ✨ Modules (end-to-end workflow)
 
 | # | Module | Highlights |
-|---|--------|-----------|
+|---|--------|------------|
 | 1 | **Booking & Reservation** | Agent ad-hoc + template bookings, airline staff booking on behalf, live quotes, capacity & embargo checks, allotments, confirmation emails |
 | 2 | **AWB & Documentation** | 11-digit AWB with IATA check digit (serial mod 7), **full IATA Resolution 600a element set (boxes 1A–30: parties, accounts, agent IATA code, routing 11A–11F, currency, charges code, WT/VAL, other charges 15–18, declared values NVD/NVV, OCI, execution/signatures)**, AWB stock control, e-AWB (FWB) emission, CCA (correction advice), House AWB / FHL consolidation, **IATA 600a tab + print** |
 | 3 | **Terminal Ops (Export)** | FOH → RCS acceptance flow, ULD build-up with compatibility & gross-weight limits, load planning, DGR acceptance validation |
@@ -58,7 +58,7 @@ End-to-end cargo operations: agent bookings → e-AWB issuance → warehouse & U
 bun run db:seed:fleet    # expand the demo dataset (see below) — safe to re-run
 ```
 
-Generates the full-scale demo dataset in ~20 s: **32 airports** (PK domestic + GCC + Asia + Europe + Africa, each with its IANA timezone), **21 aircraft types** (A319 → A380, 737 → 747-8F — belly, freighters, one combi), **500 aircraft** (`AircraftProfile` tails AP-C**), **168 schedule directions → 76,000+ materialised flights covering 01-Jan-2026 → 31-Dec-2027**, and **650 AWBs — exactly 50 per month × 13 months** covering every state: booked (BKD), full AWB flow, house AWBs (FHL), FOH, pre-manifest (RCS), manifest (MAN), departed (DEP), arrived (ARR/RCF/NFD), delivered with warehouse charges + DO + POD, full & partial offloads (part re-manifested on the next departure), discrepancy cases (SHORT/DAMAGE/OVER/MISMATCH) and transit cargo on 2-leg routings — visible on the **Flight Movement board → Connections** block (next flight out of the landing station, layover hours).
+Generates the full-scale demo dataset in ~20 s: **32 airports** (PK domestic + GCC + Asia + Europe + Africa, each with its IANA timezone), **21 aircraft types** (A319 → A380, 737 → 747-8F — belly, freighters, one combi), **500 aircraft** (`AircraftProfile` tails XX-C**), **168 schedule directions → 76,000+ materialised flights covering 01-Jan-2026 → 31-Dec-2027**, and **650 AWBs — exactly 50 per month × 13 months** covering every state: booked (BKD), full AWB flow, house AWBs (FHL), FOH, pre-manifest (RCS), manifest (MAN), departed (DEP), arrived (ARR/RCF/NFD), delivered with warehouse charges + DO + POD, full & partial offloads (part re-manifested on the next departure), discrepancy cases (SHORT/DAMAGE/OVER/MISMATCH) and transit cargo on 2-leg routings — visible on the **Flight Movement board → Connections** block (next flight out of the landing station, layover hours).
 
 Importable SSIM reference material lives in [`docs/ssim-samples/`](docs/ssim-samples/README.md): an **SSIM "LOCAL FOR CARGO" sample** (rotation/leg records, validated against the parser), a simplified **SSM sample**, the fleet payload plate and ICHM-mapped handling notes — illustrative demo data, built from public IATA formats (SSIM Appendix A/C, C-IMP, AHM), not from any operator timetable.
 
@@ -93,7 +93,7 @@ src/lib/cargo/
 | PLACI filing receipt | Compliance detail → printer |
 | All 14 reports | Reports → *Print report* |
 
-Every print is recorded in `PrintLog` + `AuditLog` (who, what, which station). Engine: hidden iframe + `window.print()` — no extra routes, no server round-trips for the render.
+Every print is recorded in `PrintLog` + `AuditLog` (who, what, which station). Engine: hidden iframe + `window.print()` — no extra routes, no server round-trip for the render.
 
 Run the test suites (**344 tests**):
 
@@ -231,7 +231,7 @@ Dev sandbox ships SQLite (`prisma/schema.prisma`, provider `sqlite`). **For prod
 ```prisma
 datasource db {
   provider = "postgresql"   // was "sqlite"
-  url      = env("DATABASE_URL")
+  url = env("DATABASE_URL")
 }
 ```
 
@@ -342,7 +342,7 @@ Templates    ──▶ EmailNotification outbox ──▶ (SMTP worker in produc
 - [ ] Real SMTP/SITA gateway workers for the outboxes
 - [ ] Customs declaration hooks (per-region, e.g. AES for EU, ACE for US)
 - [ ] Interline prorate & bilateral agreements, full revenue accounting posting
-- [ ] Crew duty rostering (per-diem payroll module)
+- [ ] Cargo connection & transfer tracking (show which shipment connects to which next flight, with MCT-aware routing)
 - [ ] Barcode/RFD scanning endpoints for warehouse handhelds
 - [ ] Multi-tenant mode (one deployment, many airlines)
 
