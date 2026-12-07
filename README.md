@@ -1,7 +1,7 @@
 # SkyCargo OSS — Air Cargo Management System
 
 [![CI](https://github.com/muneeb-io/skycargo-oss/actions/workflows/ci.yml/badge.svg)](https://github.com/muneeb-io/skycargo-oss/actions/workflows/ci.yml)
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License](https://img.shields.io/github/license/muneeb-io/skycargo-oss?color=blue)](LICENSE)
 [![Tests](https://img.shields.io/badge/tests-651%20passing-brightgreen.svg)](tests/run.sh)
 [![GitHub release](https://img.shields.io/github/v/release/muneeb-io/skycargo-oss?include_prereleases)](https://github.com/muneeb-io/skycargo-oss/releases)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17661/badge)](https://www.bestpractices.dev/projects/17661)
