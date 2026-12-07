@@ -345,6 +345,7 @@ Templates    ──▶ EmailNotification outbox ──▶ (SMTP worker in produc
 - [ ] Cargo connection & transfer tracking (show which shipment connects to which next flight, with MCT-aware routing)
 - [ ] Barcode/RFD scanning endpoints for warehouse handhelds
 - [ ] Multi-tenant mode (one deployment, many airlines)
+- [ ] Rust/Wasm rating-engine variant (feature-flagged drop-in for the TS engine)
 
 ## 📄 License
 
