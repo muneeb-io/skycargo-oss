@@ -5,7 +5,7 @@
 [![Tests](https://img.shields.io/badge/tests-651%20passing-brightgreen.svg)](tests/run.sh)
 [![GitHub release](https://img.shields.io/github/v/release/muneeb-io/skycargo-oss?include_prereleases)](https://github.com/muneeb-io/skycargo-oss/releases)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17661/badge)](https://www.bestpractices.dev/projects/17661)
-[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/muneeb-io/skycargo-oss)
+[![Ask DeepWiki](https://img.shields.io/badge/Ask-DeepWiki-6E56CF)](https://deepwiki.com/muneeb-io/skycargo-oss)
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)
 ![Runtime](https://img.shields.io/badge/runtime-Bun%20%7C%20Node%2022-f472b6)
 ![Docker](https://img.shields.io/badge/docker-compose%20ready-2496ED?logo=docker&logoColor=white)
