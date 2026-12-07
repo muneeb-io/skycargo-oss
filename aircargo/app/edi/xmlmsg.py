@@ -198,7 +198,8 @@ def validate_xsd(xml_text: str) -> bool:
         if _XSD_CACHE is None:
             schema_doc = etree.parse(xsd_path)
             _XSD_CACHE = etree.XMLSchema(schema_doc)
-        doc = etree.fromstring(xml_text.encode())
+        _p = etree.XMLParser(resolve_entities=False, no_network=True, load_dtd=False)
+        doc = etree.fromstring(xml_text.encode(), parser=_p)
         if not _XSD_CACHE.validate(doc):
             errs = "; ".join(str(e) for e in _XSD_CACHE.error_log)
             raise XMLError(f"XSD validation failed: {errs[:300]}")

@@ -17,7 +17,12 @@ const rows = Array.from({ length: 42 }, (_, i) => ({
 
 for (const fmt of ['csv', 'txt', 'xlsx', 'pdf'] as const) {
   const buf = exportReport(fmt, 'Tonnage by Lane', columns, rows)
-  const out = `/tmp/report-test.${fmt}`
+  // CodeQL #6 fix: mkdtemp instead of a predictable /tmp path
+  const { mkdtempSync } = await import('node:fs')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const dir = mkdtempSync(join(tmpdir(), 'report-test-'))
+  const out = join(dir, `report-test.${fmt}`)
   writeFileSync(out, buf)
   console.log(fmt, buf.length, 'bytes →', out)
 }

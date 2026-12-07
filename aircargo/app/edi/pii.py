@@ -62,7 +62,7 @@ _LOGGER.addHandler(logging.NullHandler())
 
 def log_event(event: str, **fields):
     """Structured, PII-sanitized application log line."""
-    _LOGGER.info("%s %s", event, sanitize(fields))
+    _LOGGER.info("%s %s", event.replace("\r", "_").replace("\n", "_"), sanitize(fields))
 
 
 def safe_log_exception(request, exc: Exception):

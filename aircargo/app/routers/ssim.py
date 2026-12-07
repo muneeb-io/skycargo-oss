@@ -70,10 +70,20 @@ def fetch_ssim(payload: dict = ..., user=Depends(get_current_user),
         ip = ipaddress.ip_address(info[4][0])
         if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved:
             raise HTTPException(status_code=422, detail="private network hosts are not allowed")
+    # CodeQL #11 fix: DNS-rebinding TOCTOU — we validated the resolved IPs but
+    # then connected by hostname, so a second DNS answer could point at
+    # 127.0.0.1 / 169.254.169.254 (cloud metadata). Pin the FIRST validated
+    # address and connect to it directly; also block multicast/unspecified.
+    safe_ip = str(ipaddress.ip_address(infos[0][4][0]))
+    for info in infos:
+        ip2 = ipaddress.ip_address(info[4][0])
+        if ip2.is_multicast or ip2 == ipaddress.ip_address("0.0.0.0"):
+            raise HTTPException(status_code=422, detail="private network hosts are not allowed")
+    pinned = url.replace(f"//{u.netloc}", f"//{safe_ip}", 1)
     try:
         import urllib.request
 
-        req = urllib.request.Request(url, headers={"User-Agent": "ACMS-SSIM/1.0"})
+        req = urllib.request.Request(pinned, headers={"User-Agent": "ACMS-SSIM/1.0"})
         with urllib.request.urlopen(req, timeout=20) as resp:
             raw = resp.read(ssim.MAX_BYTES + 1)
     except Exception as e:

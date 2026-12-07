@@ -30,7 +30,8 @@ export interface EmailTransport {
 
 /** Default transport: log + success (SMTP adapter plugs in here via env). */
 export const defaultTransport: EmailTransport = async (mail) => {
-  console.log(`[email] → ${mail.to} · ${mail.subject} (${mail.awbNumber ?? 'n/a'})`)
+  const safe = (s: string) => s.replace(/[\r\n\t]+/g, ' ') // log-injection guard (CodeQL #5)
+  console.log(`[email] → ${safe(mail.to)} · ${safe(mail.subject)} (${mail.awbNumber ?? 'n/a'})`)
 }
 
 const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)

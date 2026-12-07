@@ -21,7 +21,7 @@ for (const [username, password] of Object.entries(spec)) {
     where: { username },
     data: { passwordHash: hashPassword(password), pwdSetAt: new Date(), failedLoginCount: 0, lockedUntil: null },
   })
-  console.log(`reset core login: ${username} / ${password}`)
+  console.log(`reset core login: ${username} (password reset to fixture value)`)
 }
 // policy back to shipped defaults (delete the override row entirely)
 await db.setting.deleteMany({ where: { key: 'password_policy' } })

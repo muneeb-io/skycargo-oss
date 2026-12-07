@@ -109,7 +109,12 @@ console.log('== 5 · EXPORTERS (CSV/TXT/XLSX/PDF) ==')
     if (fmt === 'xlsx') ok(buf[0] === 0x50 && buf[1] === 0x4b, 'xlsx zip magic')
     if (fmt === 'csv') ok(buf.toString().includes('LHE-DXB'), 'csv data present')
     if (fmt === 'txt') ok(buf.toString().includes('LHE-DXB'), 'txt data present')
-    writeFileSync(`/tmp/val.${fmt}`, buf)
+    // CodeQL #7 fix: mkdtemp instead of a predictable /tmp path
+    const { mkdtempSync } = await import('node:fs')
+    const { tmpdir } = await import('node:os')
+    const { join } = await import('node:path')
+    const dir = mkdtempSync(join(tmpdir(), 'val-'))
+    writeFileSync(join(dir, `val.${fmt}`), buf)
   }
 }
 

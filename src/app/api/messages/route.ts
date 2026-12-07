@@ -19,7 +19,10 @@ export async function GET(req: Request) {
     if (!awbNumber) authorizeRead(req, 'message.read')
     else {
       const caller = authorizeRead(req, 'awb.read')
-      if (caller.role === 'AGENT' && caller.participantId) {
+      if (caller.role === 'AGENT' && !caller.participantId) {
+        return fail('Forbidden: agent account has no participant linked', 403)
+      }
+      if (caller.role === 'AGENT') {
         const awb = await db.awb.findUnique({ where: { number: awbNumber }, select: { agentId: true } })
         if (awb && awb.agentId !== caller.participantId) {
           return fail('Forbidden: agents can only view messages of AWBs filed by their own participant', 403)

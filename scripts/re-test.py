@@ -88,6 +88,6 @@ print(f'[5] reconstructable API surface: {len(surface)} distinct paths (public O
 
 print('\n==== RE-TEST VERDICT ====')
 if findings:
-    for f in findings: print('LEAK:', f)
+    for f in findings: print('LEAK:', (f[0], f[1]))  # location only · no captured body
     sys.exit(1)
 print('CLEAN — no secrets in bundle, no .map, no sensitive paths, anonymous requests fail closed.')

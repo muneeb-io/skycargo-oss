@@ -123,6 +123,9 @@ def notoc_html(flight_label: str, origin: str, destination: str, entries: list) 
 
 
 def cass_invoice_html(agent_name: str, cass_code: str, period: str, invoices: list) -> str:
+    # CodeQL #20 fix: `period` comes straight from the query string and was
+    # interpolated unescaped below; every other dynamic value passes _e().
+    period = _e(str(period))
     body = "".join(
         f"<tr><td>{_e(i['awb_no'])}</td><td>{_e(i['weight'])}</td><td>{_e(i['amount'])}</td><td>{_e(i.get('charges', 'PP'))}</td></tr>"
         for i in invoices
