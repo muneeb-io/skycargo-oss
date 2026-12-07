@@ -116,3 +116,4 @@ scripts/load-results*.json
 *.log
 *.sqlite
 *.db
+package-lock.json
