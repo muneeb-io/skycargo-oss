@@ -1,5 +1,7 @@
 # SkyCargo OSS — Air Cargo Management System
 
+![CI](https://github.com/muneeb-io/skycargo-oss/actions/workflows/ci.yml/badge.svg) ![License](https://img.shields.io/badge/license-MIT-blue) ![Tests](https://img.shields.io/badge/tests-651%20passing-brightgreen)
+
 **An open-source, modular Air Cargo Management System (CMS) for low-cost and small-scale airlines.**
 
 End-to-end cargo operations: agent bookings → e-AWB issuance → warehouse & ULD build-up → flight load control → import & delivery — with IATA-aligned messaging (C-IMP / SSIM / FWB / FHL / FSU / FFR / NOTOC), a full M/N/Q rating engine, and RBAC-driven admin.
