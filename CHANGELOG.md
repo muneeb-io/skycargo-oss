@@ -1,5 +1,26 @@
 # Changelog
 
+## [2.0.2] — 2026-12-07 · Security & OSS-readiness hardening (audit round 2)
+
+### Fixed
+- **AGENT cross-tenant reads** (`AUDIT-R2-2.1`): house AWBs, claims, discrepancies and delivery-order detail are now participant-scoped for AGENT logins (previously any agent could read every tenant's consignee/claim data).
+- **Demo-header auth gate** (`AUDIT-R2-1.3`): `x-user-role` demo impersonation now requires explicit `DEMO_AUTH=1`; the `NODE_ENV !== 'production'` fallback was removed (network-reachable dev servers were a zero-credential ADMIN endpoint).
+- **SSIM import DoS cap** (`AUDIT-R2-EXH-1`): one import can no longer materialize an unbounded schedule season — capped at `SSIM_MAX_SPAN_DAYS` (default 400).
+- **Rate-limiter bypass** (`AUDIT-R2-EXH-2`): compose now binds port 3000 to `127.0.0.1` by default (`APP_BIND` override) so XFF-spoofing via direct-to-port access is not possible.
+- **Tracking mini-service** (`AUDIT-R1-HIGH-1`): socket.io now restricts CORS via `TRACKING_ALLOWED_ORIGINS` and supports a required handshake token (`TRACKING_TOKEN`).
+- **Docker**: image runs as non-root user `skycargo`; `--accept-data-loss` removed from the boot path (`PRISMA_DB_PUSH_FLAGS` opt-in); postgres password no longer defaults in compose.
+- **CI**: least-privilege `permissions: contents: read` added, plus the `tsc --noEmit` typecheck step that SECURITY-AUDIT.md claimed.
+- **aircargo/run.sh**: fixed `AIRCARCO_DB` typo.
+
+### Added
+- `CODE_OF_CONDUCT.md`, `SECURITY.md` (disclosure policy + operator hardening notes).
+- `.env.example` entries for `TRACKING_TOKEN`, `TRACKING_ALLOWED_ORIGINS`, `SSIM_MAX_SPAN_DAYS`.
+- README: expanded badge set, honest known-limitations section (C-IMP subset, db-push migration strategy, aircargo/ dual-backend clarification).
+
+### Chores
+- Removed committed runtime artifacts (`aircargo/data/*.db-wal/-shm`, `aircargo/reports/`, `scripts/load-results*.json`) and gitignored them.
+- Demo seed contact data anonymized: emails moved to `*.example` domains, phone numbers use the reserved fictional `+92 … 555 01xx` range.
+
 ## v2.0.1 — operator-setup hardening · airline master · demo rebrand
 
 ### Setup & environment (operator first-run fixes)

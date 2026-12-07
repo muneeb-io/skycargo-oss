@@ -123,16 +123,15 @@ export function getCaller(req: Request): Caller {
 
   // 2. demo mode headers (sandbox + UI demo only)
   //
-  // SECURITY INVARIANT: demo headers must NEVER be honored in a production
-  // deployment · anyone could claim any role by sending an header. Two gates,
-  // either of which enables demo mode:
-  //   a) DEMO_AUTH=1            · explicit opt-in (works in any NODE_ENV)
-  //   b) NODE_ENV !== 'production' · `next dev` sandbox/preview servers.
-  // Gate (b) exists because the sandbox regenerates .env on session reset,
-  // silently dropping DEMO_AUTH=1 and 401-ing every UI call. A dev server is
-  // never a production deployment, and `next build && next start` always runs
-  // with NODE_ENV=production, where ONLY the explicit opt-in works.
-  const demoAllowed = process.env.DEMO_AUTH === '1' || process.env.NODE_ENV !== 'production'
+  // SECURITY INVARIANT (AUDIT-R2-1.3): demo headers must NEVER be honored by
+  // default · anyone could claim any role by sending a header. Previously a
+  // second gate enabled demo mode whenever NODE_ENV !== 'production', which
+  // turned any network-reachable `next dev` server (staging, preview, LAN
+  // demo, cloud IDE) into a zero-credential ADMIN-impersonation endpoint.
+  // Demo mode now requires EXPLICIT opt-in only: set DEMO_AUTH=1 in .env
+  // (see .env.example). `next build && next start` is unaffected — demo mode
+  // was already disabled under NODE_ENV=production.
+  const demoAllowed = process.env.DEMO_AUTH === '1'
   if (demoAllowed) {
     const roleHeader = req.headers.get('x-user-role')?.trim()
     if (roleHeader && CANONICAL_ROLES.has(roleHeader)) {

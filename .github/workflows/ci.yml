@@ -1,5 +1,9 @@
 name: CI
 
+# SECURITY FIX (AUDIT-R2-SC-1): least-privilege GITHUB_TOKEN for all jobs.
+permissions:
+  contents: read
+
 on:
   push:
     branches: [main]
@@ -28,6 +32,12 @@ jobs:
 
       - name: Lint
         run: bun run lint
+
+      # SECURITY FIX (OSS-HYGIENE): SECURITY-AUDIT.md claims typecheck runs in
+      # CI — make it true. Fails on type errors even when the build ignores them
+      # (next.config.ts sets ignoreBuildErrors: true).
+      - name: Typecheck
+        run: bunx tsc --noEmit
 
       # run.sh pushes the schema into the ISOLATED test DB (db/test.db) first —
       # a bare `bun test` would hit an empty test file and fail on fixtures.

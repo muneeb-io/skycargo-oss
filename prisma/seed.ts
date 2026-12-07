@@ -288,10 +288,10 @@ async function main() {
   // IDEMPOTENT (setup log round 2): every UNIQUE-keyed create below is an
   // upsert — rerunning the seed can never crash with P2002 again, even if
   // a concurrent process re-created the row between the wipe and here.
-  const agent1 = await db.participant.upsert({ where: { code: 'AG-7842' }, update: {}, create: { code: 'AG-7842', name: 'Al-Noor Cargo Services', type: 'AGENT', contactName: 'Imran Sheikh', email: 'imran@alnoorcargo.pk', phone: '+92 300 841 2244', fax: '+92 42 111 223', address: '12-B, Cargo Village, Walton Road', zip: '54000', city: 'Lahore', country: 'Pakistan', cassAgent: true, cassId: '1145678', branchCode: '4021', misCode: 'LHE-AN-01', accountNo: 'ACC-102938', vatNo: 'PK-3298-7', taxNo: '1234567-8', iataCommissionPct: 5, currency: 'USD', invoiceDueDays: 30, billingAgent: 'Al-Noor Head Office', signedEdiAgreement: true, importAgent: false, noInvoice: false, creditLimit: 50000, loyaltyScore: 88 } })
-  const agent2 = await db.participant.upsert({ where: { code: 'AG-9121' }, update: {}, create: { code: 'AG-9121', name: 'FastTrack Logistics', type: 'AGENT', contactName: 'Sana Malik', email: 'sana@fasttracklogistics.com', phone: '+92 321 555 8891', address: 'Plot 44, SITE Area', zip: '75700', city: 'Karachi', country: 'Pakistan', cassAgent: true, cassId: '2098113', branchCode: '4002', misCode: 'KHI-FT-02', iataCommissionPct: 5, currency: 'PKR', invoiceDueDays: 21, signedEdiAgreement: false, importAgent: true, creditLimit: 30000, loyaltyScore: 74 } })
-  const agent3 = await db.participant.upsert({ where: { code: 'AG-3390' }, update: {}, create: { code: 'AG-3390', name: 'Star Freight Forwarders', type: 'AGENT', contactName: 'Bilal Ahmed', email: 'bilal@starfreight.pk', phone: '+92 333 442 7788', address: 'Blue Area, Block G-8', city: 'Islamabad', country: 'Pakistan', cassAgent: false, signedEdiAgreement: true, iataCommissionPct: 3, currency: 'USD', invoiceDueDays: 45, creditLimit: 15000, loyaltyScore: 61 } })
-  const gha1 = await db.participant.upsert({ where: { code: 'GHA-LHE' }, update: {}, create: { code: 'GHA-LHE', name: 'LHE Ground Handling Co.', type: 'GHA', contactName: 'Rashid Mahmood', email: 'ops@lhegha.pk', phone: '+92 42 111 222', address: 'Allama Iqbal Intl Airport', city: 'Lahore', country: 'Pakistan', loyaltyScore: 80 } })
+  const agent1 = await db.participant.upsert({ where: { code: 'AG-7842' }, update: {}, create: { code: 'AG-7842', name: 'Al-Noor Cargo Services', type: 'AGENT', contactName: 'Imran Sheikh', email: 'imran@alnoorcargo.example', phone: '+92 300 555 0100', fax: '+92 42 555 01 223', address: '12-B, Cargo Village, Walton Road', zip: '54000', city: 'Lahore', country: 'Pakistan', cassAgent: true, cassId: '1145678', branchCode: '4021', misCode: 'LHE-AN-01', accountNo: 'ACC-102938', vatNo: 'PK-3298-7', taxNo: '1234567-8', iataCommissionPct: 5, currency: 'USD', invoiceDueDays: 30, billingAgent: 'Al-Noor Head Office', signedEdiAgreement: true, importAgent: false, noInvoice: false, creditLimit: 50000, loyaltyScore: 88 } })
+  const agent2 = await db.participant.upsert({ where: { code: 'AG-9121' }, update: {}, create: { code: 'AG-9121', name: 'FastTrack Logistics', type: 'AGENT', contactName: 'Sana Malik', email: 'sana@fasttracklogistics.com', phone: '+92 321 555 0100', address: 'Plot 44, SITE Area', zip: '75700', city: 'Karachi', country: 'Pakistan', cassAgent: true, cassId: '2098113', branchCode: '4002', misCode: 'KHI-FT-02', iataCommissionPct: 5, currency: 'PKR', invoiceDueDays: 21, signedEdiAgreement: false, importAgent: true, creditLimit: 30000, loyaltyScore: 74 } })
+  const agent3 = await db.participant.upsert({ where: { code: 'AG-3390' }, update: {}, create: { code: 'AG-3390', name: 'Star Freight Forwarders', type: 'AGENT', contactName: 'Bilal Ahmed', email: 'bilal@starfreight.example', phone: '+92 333 555 0100', address: 'Blue Area, Block G-8', city: 'Islamabad', country: 'Pakistan', cassAgent: false, signedEdiAgreement: true, iataCommissionPct: 3, currency: 'USD', invoiceDueDays: 45, creditLimit: 15000, loyaltyScore: 61 } })
+  const gha1 = await db.participant.upsert({ where: { code: 'GHA-LHE' }, update: {}, create: { code: 'GHA-LHE', name: 'LHE Ground Handling Co.', type: 'GHA', contactName: 'Rashid Mahmood', email: 'ops@lhegha.example', phone: '+92 42 555 01 222', address: 'Allama Iqbal Intl Airport', city: 'Lahore', country: 'Pakistan', loyaltyScore: 80 } })
   const interline1 = await db.participant.upsert({ where: { code: 'XX-4411' }, update: {}, create: { code: 'XX-4411', name: 'Gulf Sky Cargo (Interline)', type: 'INTERLINE', contactName: 'Faisal Al-Rashid', email: 'cargo@gulfsky.example', city: 'Dubai', country: 'UAE', loyaltyScore: 70 } })
 
   // ---------------- Users (RBAC demo) ----------------
@@ -317,13 +317,13 @@ async function main() {
     { userId: opsLhe.id, station: 'ISB', seq: 1 },
   ] })
   await db.user.upsert({ where: { username: 'agent.alnoor' }, update: {}, create: {
-    username: 'agent.alnoor', name: 'Sheikh, Imran', email: 'imran@alnoorcargo.pk', role: 'AGENT',
+    username: 'agent.alnoor', name: 'Sheikh, Imran', email: 'imran@alnoorcargo.example', role: 'AGENT',
     lastName: 'Sheikh', firstName: 'Imran', participantId: agent1.id,
-    phone: '+92 300 841 2244', language: 'EN', station: 'LHE', office: 'Al-Noor Cargo Services',
+    phone: '+92 300 555 0100', language: 'EN', station: 'LHE', office: 'Al-Noor Cargo Services',
     pwdSetAt: new Date(), passwordHash: hashPassword('demo123'),
   } })
   await db.user.upsert({ where: { username: 'gha.lhe' }, update: {}, create: {
-    username: 'gha.lhe', name: 'Mahmood, Rashid', email: 'ops@lhegha.pk', role: 'GHA',
+    username: 'gha.lhe', name: 'Mahmood, Rashid', email: 'ops@lhegha.example', role: 'GHA',
     lastName: 'Mahmood', firstName: 'Rashid', participantId: gha1.id,
     employeeNo: 'GHA-2211', jobTitle: 'Warehouse Supervisor', language: 'EN',
     station: 'LHE', office: 'LHE Ground Handling Co.', dutyText: 'Acceptance, build-up, delivery',
@@ -588,7 +588,7 @@ async function main() {
         issuingCarrierName: 'SkyCargo Express',
         issuingCarrierAddress: 'Allama Iqbal Intl. Airport, Lahore 54000, Pakistan',
         shipperAccountNumber: `ACC-${booking.participantId.slice(-4)}`,
-        shipperTel: '+92 42 111 789 789',
+        shipperTel: '+92 42 555 01 789 789',
         consigneeAccountNumber: `CNS-${1000 + idx}`,
         consigneeTel: '+971 4 500 0000',
         agentName: booking.participantName,
@@ -784,7 +784,7 @@ async function main() {
   for (const t of templates) await db.notificationTemplate.create({ data: t })
 
   // ---------------- Emails outbox samples ----------------
-  await db.emailNotification.create({ data: { to: agent1.email ?? 'imran@alnoorcargo.pk', subject: 'Booking BKG-2026-00001 confirmed · LHE-JED', body: 'Your booking has been confirmed...', templateCode: 'BOOKING_CONFIRMED', status: 'SENT', createdAt: daysAgo(4) } })
+  await db.emailNotification.create({ data: { to: agent1.email ?? 'imran@alnoorcargo.example', subject: 'Booking BKG-2026-00001 confirmed · LHE-JED', body: 'Your booking has been confirmed...', templateCode: 'BOOKING_CONFIRMED', status: 'SENT', createdAt: daysAgo(4) } })
   await db.emailNotification.create({ data: { to: agent2.email ?? 'sana@fasttracklogistics.com', subject: 'Cargo arrived · AWB ' + awbs[1].number + ' ready at DXB', body: 'Cargo has arrived...', templateCode: 'ARRIVAL_NOTICE', status: 'QUEUED', createdAt: daysAgo(1) } })
 
   // ---------------- Inbound SSIM message log ----------------

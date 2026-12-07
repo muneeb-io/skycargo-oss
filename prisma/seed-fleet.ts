@@ -626,12 +626,12 @@ async function main() {
   // two extra agents for the expanded network
   const agentRavi = await db.participant.upsert({
     where: { code: 'AG-7711' },
-    create: { code: 'AG-7711', name: 'Ravi Agro Exports', type: 'AGENT', contactName: 'Farhan Raza', email: 'farhan@raviagro.pk', phone: '+92 302 555 7711', city: 'Karachi', country: 'Pakistan', cassAgent: true, cassId: '3155771', branchCode: '4014', currency: 'USD', creditLimit: 42000, loyaltyScore: 69, signedEdiAgreement: true },
+    create: { code: 'AG-7711', name: 'Ravi Agro Exports', type: 'AGENT', contactName: 'Farhan Raza', email: 'farhan@raviagro.example', phone: '+92 302 555 0100', city: 'Karachi', country: 'Pakistan', cassAgent: true, cassId: '3155771', branchCode: '4014', currency: 'USD', creditLimit: 42000, loyaltyScore: 69, signedEdiAgreement: true },
     update: {},
   })
   const agentPesh = await db.participant.upsert({
     where: { code: 'AG-8212' },
-    create: { code: 'AG-8212', name: 'Peshawar Handicrafts Co.', type: 'AGENT', contactName: 'Adnan Yusufzai', email: 'adnan@peshawarhandicrafts.pk', phone: '+92 311 555 8212', city: 'Peshawar', country: 'Pakistan', cassAgent: false, currency: 'PKR', creditLimit: 12000, loyaltyScore: 55 },
+    create: { code: 'AG-8212', name: 'Peshawar Handicrafts Co.', type: 'AGENT', contactName: 'Adnan Yusufzai', email: 'adnan@peshawarhandicrafts.example', phone: '+92 311 555 0100', city: 'Peshawar', country: 'Pakistan', cassAgent: false, currency: 'PKR', creditLimit: 12000, loyaltyScore: 55 },
     update: {},
   })
   void agentRavi; void agentPesh
@@ -1157,7 +1157,7 @@ async function main() {
   for (const a of recentDelivered) {
     await db.emailNotification.create({
       data: {
-        to: 'ops@alnoorcargo.pk', subject: `Cargo arrived · AWB ${a.number} ready at ${a.destination}`,
+        to: 'ops@alnoorcargo.example', subject: `Cargo arrived · AWB ${a.number} ready at ${a.destination}`,
         body: `Dear Partner,\n\nCargo for AWB ${a.number} (${a.origin} → ${a.destination}) has arrived at ${a.destination} and is ready for collection.\n\nSkyCargo Express FSU Desk`,
         templateCode: 'ARRIVAL_NOTICE', status: 'SENT', awbNumber: a.number, recipientType: 'AGENT', eventStatus: 'ARR',
         sentAt: a.flight?.sta ?? NOW, createdAt: a.flight?.sta ?? NOW,

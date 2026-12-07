@@ -22,7 +22,11 @@ services:
       AUTH_SECRET: ${AUTH_SECRET:-}
       DEMO_AUTH: ${DEMO_AUTH:-0}
     ports:
-      - '${APP_PORT:-3000}:3000'
+      # SECURITY FIX (AUDIT-R2-EXH-2): bind to localhost by default. The rate
+      # limiter trusts x-real-ip/XFF from the gateway (Caddy); direct-to-port
+      # access lets clients spoof both headers and bypass per-IP limits.
+      # Publish publicly ONLY behind the Caddy gateway.
+      - '${APP_BIND:-127.0.0.1}:${APP_PORT:-3000}:3000'
     volumes:
       - appdata:/app/db
     healthcheck:
@@ -38,10 +42,12 @@ services:
     profiles: ['postgres']
     environment:
       POSTGRES_USER: skycargo
-      POSTGRES_PASSWORD: skycargo_dev_change_me
+      # SECURITY FIX (AUDIT-R2-CLD-2): no default password baked in — set
+      # POSTGRES_PASSWORD in .env or the postgres service will not start.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: skycargo
-    ports:
-      - '5432:5432'
+    # host port 5432 no longer published by default (app connects over the
+    # compose network); add a `ports:` override yourself for local debugging.
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:

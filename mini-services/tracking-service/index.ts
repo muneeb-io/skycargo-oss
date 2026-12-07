@@ -32,9 +32,28 @@ const STATION_REMARKS: Record<string, string[]> = {
   DLV: ['Delivered to consignee', 'DO released, proof of delivery signed'],
 }
 
+// SECURITY FIX (AUDIT-R1-HIGH-1): the socket previously accepted any origin
+// with no authentication — anyone who could reach port 3003 got live AWB
+// telemetry, FSU events and KPIs. Two gates now:
+//   1. CORS restricted to TRACKING_ALLOWED_ORIGINS (comma-separated; default
+//      localhost:3000). Set it to your dashboard origin when deployed.
+//   2. If TRACKING_TOKEN is set, every client must present it in the
+//      socket.io handshake auth ({ auth: { token: "..." } }). Unset keeps the
+//      zero-config local demo working.
+const allowedOrigins = (process.env.TRACKING_ALLOWED_ORIGINS ?? 'http://localhost:3000,http://127.0.0.1:3000')
+  .split(',').map((s) => s.trim()).filter(Boolean)
+const requiredToken = process.env.TRACKING_TOKEN ?? null
+
 const io = new Server(PORT, {
   path: '/',
-  cors: { origin: '*' },
+  cors: { origin: allowedOrigins, methods: ['GET', 'POST'] },
+  maxHttpBufferSize: 1e6,
+})
+
+io.use((socket, next) => {
+  if (!requiredToken) return next()
+  if (socket.handshake.auth?.token === requiredToken) return next()
+  next(new Error('unauthorized: missing/invalid tracking token'))
 })
 
 let timer: ReturnType<typeof setInterval> | null = null

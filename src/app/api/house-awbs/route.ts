@@ -7,8 +7,13 @@ import { getProtocolMode, channelFor } from '@/lib/cargo/protocol'
 /** GET /api/house-awbs · list house AWBs (consolidations). */
 export async function GET(req: Request) {
   return handler(async () => {
-    authorizeRead(req, 'awb.read')
+    const caller = authorizeRead(req, 'awb.read')
+    // SECURITY FIX (AUDIT-R2-2.1): AGENT is own-scoped for AWB data · never
+    // list consolidations across tenants (shipper/consignee PII leak).
     const houses = await db.houseAwb.findMany({
+      where: caller.role === 'AGENT' && caller.participantId
+        ? { masterAwb: { agentId: caller.participantId } }
+        : {},
       include: { masterAwb: { select: { number: true, origin: true, destination: true } } },
       orderBy: { createdAt: 'desc' },
     })

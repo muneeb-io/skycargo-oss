@@ -96,7 +96,12 @@ export async function POST(req: Request) {
       return fail(`SSIM parse failed: ${parsed.errors[0] ?? 'no SSM/ASM records found'}`, 422)
     }
 
-    // ---- materialization window: FULL file span by default (no 14-day cap) ----
+    // SECURITY FIX (AUDIT-R2-EXH-1): materialization window capped — an
+    // unbounded file span let one request materialize a multi-year schedule
+    // season (hundreds of thousands of Flight rows -> SQLite DoS).
+    // Raise SSIM_MAX_SPAN_DAYS in the environment if you really need more.
+    const maxSpanDays = Math.max(1, Number(process.env.SSIM_MAX_SPAN_DAYS ?? 400))
+    // ---- materialization window: FULL file span by default (capped below) ----
     const fullSpan = () => ({
       from: parsed.schedules.reduce((min, s) => (s.validFrom < min ? s.validFrom : min), parsed.schedules[0]?.validFrom ?? new Date()),
       to: parsed.schedules.reduce((max, s) => (s.validTo > max ? s.validTo : max), parsed.schedules[0]?.validTo ?? new Date()),
@@ -114,6 +119,10 @@ export async function POST(req: Request) {
     } else {
       ;({ from, to } = fullSpan())
       windowSource = 'file'
+    }
+    // clamp the resolved window to the configured maximum span
+    if (to.getTime() - from.getTime() > maxSpanDays * 86400000) {
+      to = new Date(from.getTime() + maxSpanDays * 86400000)
     }
 
     // log the inbound file/message

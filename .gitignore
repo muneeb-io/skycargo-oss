@@ -109,5 +109,10 @@ __pycache__/
 
 # runtime databases (generated at seed/test time)
 aircargo/data/*.db
+aircargo/data/*.db-wal
+aircargo/data/*.db-shm
+aircargo/reports/
+scripts/load-results*.json
+*.log
 *.sqlite
 *.db

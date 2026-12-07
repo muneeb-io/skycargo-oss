@@ -8,11 +8,17 @@ import { queueNotification } from '@/lib/notify'
 /** GET /api/discrepancies · list. */
 export async function GET(req: Request) {
   return handler(async () => {
-    authorizeRead(req, 'discrepancy.read')
+    const caller = authorizeRead(req, 'discrepancy.read')
     const url = new URL(req.url)
     const status = url.searchParams.get('status')
+    // SECURITY FIX (AUDIT-R2-2.1): AGENT sees only discrepancies on its own AWBs.
     const discrepancies = await db.discrepancy.findMany({
-      where: status ? { status } : {},
+      where: {
+        ...(status ? { status } : {}),
+        ...(caller.role === 'AGENT' && caller.participantId
+          ? { awb: { agentId: caller.participantId } }
+          : {}),
+      },
       include: { awb: { select: { number: true, origin: true, destination: true } } },
       orderBy: { createdAt: 'desc' },
     })

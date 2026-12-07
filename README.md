@@ -1,6 +1,17 @@
 # SkyCargo OSS — Air Cargo Management System
 
-![CI](https://github.com/muneeb-io/skycargo-oss/actions/workflows/ci.yml/badge.svg) ![License](https://img.shields.io/badge/license-MIT-blue) ![Tests](https://img.shields.io/badge/tests-651%20passing-brightgreen)
+[![CI](https://github.com/muneeb-io/skycargo-oss/actions/workflows/ci.yml/badge.svg)](https://github.com/muneeb-io/skycargo-oss/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Tests](https://img.shields.io/badge/tests-651%20passing-brightgreen.svg)](tests/run.sh)
+[![GitHub release](https://img.shields.io/github/v/release/muneeb-io/skycargo-oss?include_prereleases)](https://github.com/muneeb-io/skycargo-oss/releases)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17661/badge)](https://www.bestpractices.dev/projects/17661)
+[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/muneeb-io/skycargo-oss)
+![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)
+![Runtime](https://img.shields.io/badge/runtime-Bun%20%7C%20Node%2022-f472b6)
+![Docker](https://img.shields.io/badge/docker-compose%20ready-2496ED?logo=docker&logoColor=white)
+[![AI-assisted](https://img.shields.io/badge/agent--reviewed-OpenSSF%20security%20audit-4c1)](SECURITY-AUDIT.md)
+[![GitHub Stars](https://img.shields.io/github/stars/muneeb-io/skycargo-oss?style=social)](https://github.com/muneeb-io/skycargo-oss/stargazers)
+[![GitHub Issues](https://img.shields.io/github/issues/muneeb-io/skycargo-oss)](https://github.com/muneeb-io/skycargo-oss/issues)
 
 **An open-source, modular Air Cargo Management System (CMS) for low-cost and small-scale airlines.**
 
@@ -337,6 +348,11 @@ Templates    ──▶ EmailNotification outbox ──▶ (SMTP worker in produc
 ```
 
 > The C-IMP encoding here is a simplified, community-friendly subset that keeps the line structure (header / addressing / detail) so teams can adapt it to a real SITA Type-B gateway with light work. ONE Record (v2.0.0) and Cargo-XML adapters are the natural next contributions (see roadmap).
+
+> **Known limitations** (be honest before production use):
+> - The TypeScript C-IMP builder (`src/lib/cargo/cimp.ts`) is a **simplified subset, not spec-complete** — it will NOT validate against a real SITA Type-B gateway without adaptation. For spec-grade Cargo-IMP/Cargo-XML/ONE Record handling use the Python backend in [`aircargo/`](aircargo/) (full Cargo-IMP v1–15, XSD-validated Cargo-XML, ONE Record JSON-LD), which is a **separate, parallel backend** sharing no code with the TS app.
+> - The repo uses **Prisma `db push`** (no `prisma/migrations/`); schema changes sync by push and the Postgres DDL in `sql/` is maintained by hand — review `sql/schema.postgres.sql` drift when upgrading.
+> - `docs/SECURITY-AUDIT.md` lists completed pentest rounds; `SECURITY.md` covers how to report vulnerabilities.
 
 ## 🗺 Roadmap (good first issues welcome)
 

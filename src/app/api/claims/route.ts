@@ -7,8 +7,12 @@ import { createWithUniqueRef, nextSeq } from '@/lib/refs'
 /** GET /api/claims · cargo claims. */
 export async function GET(req: Request) {
   return handler(async () => {
-    authorizeRead(req, 'claim.read')
+    const caller = authorizeRead(req, 'claim.read')
+    // SECURITY FIX (AUDIT-R2-2.1): AGENT sees only claims on its own AWBs.
     const claims = await db.claim.findMany({
+      where: caller.role === 'AGENT' && caller.participantId
+        ? { awb: { agentId: caller.participantId } }
+        : {},
       include: { awb: { select: { number: true, origin: true, destination: true } } },
       orderBy: { createdAt: 'desc' },
     })
