@@ -12,6 +12,7 @@
 [![AI-assisted](https://img.shields.io/badge/agent--reviewed-OpenSSF%20security%20audit-4c1)](SECURITY-AUDIT.md)
 [![GitHub Stars](https://img.shields.io/github/stars/muneeb-io/skycargo-oss?style=social)](https://github.com/muneeb-io/skycargo-oss/stargazers)
 [![GitHub Issues](https://img.shields.io/github/issues/muneeb-io/skycargo-oss)](https://github.com/muneeb-io/skycargo-oss/issues)
+[![Hackerrank](https://img.shields.io/badge/Hackerrank-%232EC866.svg?style=for-the-badge&logo=HackerRank&logoColor=white)](https://www.hackerrank.com/YOUR_USERNAME)
 
 **An open-source, modular Air Cargo Management System (CMS) for low-cost and small-scale airlines.**
 
