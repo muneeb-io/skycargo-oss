@@ -3,6 +3,7 @@
 [![CI](https://github.com/muneeb-io/skycargo-oss/actions/workflows/ci.yml/badge.svg)](https://github.com/muneeb-io/skycargo-oss/actions/workflows/ci.yml)
 [![License](https://img.shields.io/github/license/muneeb-io/skycargo-oss?color=blue)](LICENSE)
 [![Tests](https://img.shields.io/badge/tests-651%20passing-brightgreen.svg)](tests/run.sh)
+[![codecov](https://codecov.io/gh/muneeb-io/skycargo-oss/graph/badge.svg)](https://codecov.io/gh/muneeb-io/skycargo-oss)
 [![GitHub release](https://img.shields.io/github/v/release/muneeb-io/skycargo-oss?include_prereleases)](https://github.com/muneeb-io/skycargo-oss/releases)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17661/badge)](https://www.bestpractices.dev/projects/17661)
 [![Ask DeepWiki](https://img.shields.io/badge/Ask-DeepWiki-6E56CF)](https://deepwiki.com/muneeb-io/skycargo-oss)
