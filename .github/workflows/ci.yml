@@ -9,7 +9,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -34,7 +34,7 @@ jobs:
       # run.sh pushes the schema into the ISOLATED test DB (db/test.db) first —
       # a bare `bun test` would hit an empty test file and fail on fixtures.
       - name: All tests (unit + integration + security)
-        run: bash tests/run.sh all
+        run: bash tests/run.sh all | tee /tmp/testout.txt
 
       # Coverage report for Codecov (runs on the already-seeded test DB)
       - name: Generate coverage (lcov)
@@ -51,3 +51,21 @@ jobs:
           files: ./coverage/lcov.info
           token: ${{ secrets.CODECOV_TOKEN }}
           fail_ci_if_error: false
+
+      # Self-updating tests badge: if the count changed on main, commit it
+      - name: Sync tests badge in README (main only)
+        if: github.ref == 'refs/heads/main'
+        run: |
+          COUNT=$(grep -oE '[0-9]+ pass' /tmp/testout.txt | head -1 | grep -oE '[0-9]+')
+          OLD=$(grep -oE 'tests-[0-9]+%20passing' README.md | grep -oE '[0-9]+' | head -1)
+          echo "tests now: $COUNT, badge says: $OLD"
+          if [ -n "$COUNT" ] && [ "$COUNT" != "$OLD" ]; then
+            sed -i "s/tests-${OLD}%20passing/tests-${COUNT}%20passing/" README.md
+            git config user.name  "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add README.md
+            git commit -m "ci: sync tests badge to ${COUNT} [skip ci]"
+            git push
+          else
+            echo "badge already in sync"
+          fi
