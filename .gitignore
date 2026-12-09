@@ -117,3 +117,4 @@ scripts/load-results*.json
 *.sqlite
 *.db
 package-lock.json
+coverage/
