@@ -6,20 +6,6 @@ coverage:
     patch:
       default:
         informational: true
-  ignore:
-    - "**/*.config.*"
-    - "**/*.d.ts"
-    - "**/page.tsx"
-    - "**/layout.tsx"
-    - "**/loading.tsx"
-    - "**/error.tsx"
-    - "**/not-found.tsx"
-    - "**/globals.css"
-    - "src/components/**"
-    - "app/components/**"
-    - "components/**"
-    - "prisma/**"
-    - "scripts/**"
 comment:
   layout: "diff, flags, files"
   behavior: default
