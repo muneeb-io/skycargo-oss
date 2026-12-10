@@ -6,6 +6,19 @@ coverage:
     patch:
       default:
         informational: true
+  ignore:
+    # UI layer - tested via integration/E2E, not bun-instrumented
+    - "src/components/**"
+    - "src/hooks/**"
+    - "src/app/**/page.tsx"
+    - "src/app/**/layout.tsx"
+    - "src/instrumentation.ts"
+    # tooling, seeds, aux services
+    - "scripts/**"
+    - "prisma/**"
+    - "mini-services/**"
+    - "**/*.config.ts"
+    - "**/*.d.ts"
 comment:
   layout: "diff, flags, files"
   behavior: default
