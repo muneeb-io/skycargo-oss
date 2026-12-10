@@ -118,3 +118,7 @@ scripts/load-results*.json
 *.db
 package-lock.json
 coverage/
+
+# Python virtualenv
+.venv/
+__pycache__/
