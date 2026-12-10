@@ -1,6 +1,19 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "nextjs",
-  "buildCommand": "next build",
-  "outputDirectory": ".next"
+  "services": {
+    "app": {
+      "root": ".",
+      "framework": "nextjs"
+    },
+    "aircargo": {
+      "root": "aircargo",
+      "framework": "fastapi",
+      "entrypoint": "app.main:app"
+    }
+  },
+  "rewrites": [
+    { "source": "/backend", "destination": { "service": "aircargo", "path": "/" } },
+    { "source": "/backend/(.*)", "destination": { "service": "aircargo", "path": "/$1" } },
+    { "source": "/(.*)", "destination": { "service": "app" } }
+  ]
 }
