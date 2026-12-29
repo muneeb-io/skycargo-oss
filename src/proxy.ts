@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { clientIp } from '@/lib/ip'
 
 // ============================================================
-// Global API middleware · per-IP fixed-window rate limiting
+// Global API proxy (Node runtime) · per-IP fixed-window rate limiting
 // (security fix P-19). Single-node in-memory counters; swap for
 // Redis in multi-node deployments.
 // ============================================================
@@ -29,7 +29,7 @@ function allow(key: string, max: number, windowMs: number): boolean {
   return b.count <= max
 }
 
-export function middleware(req: NextRequest) {
+export default function proxy(req: NextRequest) {
   // PENTEST FIX F4: trust x-real-ip / LAST XFF entry · the first XFF entry is
   // client-typed and rotating it defeated this limiter entirely.
   const ip = clientIp(req)
